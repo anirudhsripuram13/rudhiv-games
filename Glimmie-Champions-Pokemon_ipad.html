@@ -77,6 +77,7 @@
      PART 7  BATTLE ......... turn-based battles, befriending, levelling up, evolving
      PART 8  MAP & MENUS .... adventure map, shop, pals, trophies, tutorial hints
      PART 9  V2 ADD-ONS ..... status effects, trainers, items, Move Coach, Star Tower (harder and deeper!)
+     PART 10 V3 WORLD ....... 100 real Pokemon, 9 regions, World map, Master League (PART 2b has the new Pokemon)
 ============================================================================ -->
 <style>
 @font-face { font-family: "GCFredoka"; font-weight: 300 700; font-style: normal;
@@ -282,6 +283,26 @@ b, strong { font-weight: 700; }
 .twrow { display: flex; gap: 8px; justify-content: center; margin: 4px 0 10px; } .twp { width: 70px; } .twp canvas { position: static; display: block; width: 64px; height: 56px; margin: 0 auto; }
 #submenu.many { background: rgba(40,25,90,.94); }
 
+/* ===== V3: World map, regions, Eevee choice, Pokedex extras ===== */
+.btn.orange { background: linear-gradient(#ffc070, #ff8a1f); box-shadow: 0 6px 0 #b0520a, 0 12px 20px rgba(30,10,60,.35); }
+.btn.orange.small { box-shadow: 0 4px 0 #b0520a, 0 8px 14px rgba(30,10,60,.25); }
+#giftBox { left: 12px; right: auto; top: 156px; width: 210px; }
+body:has(#popup:not(.hidden)) #toasts { top: auto; bottom: 14px; }
+.pcard.wmap { width: 880px; padding: 14px 24px 16px; }
+.pcard.wmap h2 { font-size: 34px; }
+.wbox { position: relative; width: 820px; height: 370px; margin: 6px auto 2px; }
+.pcard .wbox canvas { position: absolute; left: 0; top: 0; margin: 0 !important; }
+.wreg { position: absolute; width: 108px; font: inherit; color: #fff; cursor: pointer; border: 3px solid #fff; border-radius: 14px; padding: 2px 4px 4px; line-height: 1.05;
+  background: var(--rc); box-shadow: 0 4px 0 rgba(0,0,0,.3), 0 8px 14px rgba(30,10,60,.3); text-shadow: 0 2px 0 rgba(0,0,0,.25); }
+.wreg b { display: block; font-size: 18px; } .wreg small { display: block; font-size: 12px; font-weight: 600; }
+.wreg.locked { background: #9a98b2; cursor: default; }
+.wreg.cur { animation: pulseBtn 1.1s ease-in-out infinite; }
+.evopick { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; margin: 6px 0 4px; }
+.evo { font: inherit; background: #fff; border: 3px solid #e4dcf4; border-radius: 16px; padding: 6px 4px 8px; cursor: pointer; display: flex; flex-direction: column; align-items: center; gap: 3px; font-size: 18px; }
+.pcard .evo canvas, .pcard .rstar canvas { margin: 0 auto; }
+.rstar { display: flex; justify-content: center; gap: 6px; }
+.dexx { font-size: 13px; font-weight: 700; color: #6a6488; margin: 2px 0 4px; }
+
 /* ===== iPad base: fill the screen, lock gestures, big taps ===== */
 :root { --tap: 58px; }
 html { position: fixed; inset: 0; width: 100%; height: 100%; overflow: hidden; overscroll-behavior: none; touch-action: none;
@@ -305,7 +326,7 @@ body { background: radial-gradient(circle at 50% 40%, #233b66, #0e1a2b); }
 .btn.tiny { min-height: var(--tap); font-size: 17px; padding: 6px 16px; }
 .topbtn { min-height: var(--tap); font-size: 19px; padding: 6px 16px 8px; }
 #hudTop { padding: 8px 12px; }
-#goalBar { top: 82px; } #giftBox { top: 82px; min-height: 56px; } #chartBtn { top: 146px; } #toasts { top: 146px; }
+#goalBar { top: 82px; } #giftBox { top: 214px; min-height: 56px; } #chartBtn { top: 146px; } #toasts { top: 146px; }
 .tab { min-height: var(--tap); font-size: 20px; padding: 6px 18px 8px; }
 .swatch { width: 58px; height: 58px; } #shirtRow { gap: 12px; }
 .btn { min-height: var(--tap); }
@@ -353,6 +374,7 @@ body { background: radial-gradient(circle at 50% 40%, #233b66, #0e1a2b); }
     <div class="pill" id="hudCoins"></div>
     <div class="pill" id="badgeRow"></div>
     <div class="spacer"></div>
+    <button class="btn small orange topbtn" id="btnWorld">World</button>
     <button class="btn small blue topbtn" id="btnPals">Pals</button>
     <button class="btn small green topbtn" id="btnBag">Bag</button>
     <button class="btn small pink topbtn" id="btnShop">Shop</button>
@@ -426,7 +448,7 @@ const CONFIG = {
   CATCH_MIN: 0.40,            // never lower than this
   HEAL_AFTER_WIN: 0.20,       // pals heal this fraction after a win
   TEAM_SIZE: 3,               // pals that can be on your team
-  LEVEL_CAP: 30,
+  LEVEL_CAP: 90,
   HINT_BATTLES: 3,            // V2: super/weak arrows are shown for the first 3 battles of each matchup, then they fade away
   TRAINERS_FOR_GYM: 1,        // V2: beat this many map trainers (plus the wild wins) to open a Gym
 
@@ -673,6 +695,343 @@ species('starwyrm', { name: 'Jirachi', type: 'normal', stage: 1, base: [110, 108
   art: { c: '#8a6cff', c2: '#4a32c0', belly: '#ffe9ff', acc: '#ffd23f', acc2: '#ff9ae0', scale: 1.3, float: 10,
     body: { w: 36, h: 34, y: -50, top: 0.1 }, head: { w: 32, h: 27, y: -92 }, ears: { t: 'pointy', s: 14 }, horns: { t: 'unicorn', s: 1.2 }, wings: { t: 'angel', s: 1.05 },
     tail: { t: 'ribbon', s: 1.5 }, deco: ['starmane', 'sparkles'], feet: 'none', mark: 'blush', fierce: 0.2, eyes: { col: '#ff4fb0', s: 1.1 }, nose: 'snout', mouth: 'smile' } });
+
+
+/* ==========================================================================
+   PART 2b  -  V3 POKEMON & TYPES   (100 real Pokemon, 12 types, 9 regions!)
+   Every new Pokemon is ONE line of data + a little art recipe.
+   sp3(id, name, type, stage, { evo, at, st:[hp, attack, defence, speed] (real-ish), real: real types,
+        rg: home region, fact, art: {...} })
+   art recipes use the same keys as PART 3, plus "v3": a list of extra parts drawn in PART 10
+   (bolttail, longears, cheeks, ruff, puff, cannons, spikes, bigfins, cape, wisp, serpent,
+    drakewings, aura, gem, rings, chestspike, tongue, tusks, bowhead, ragcloth, hammer, dreepyhorns)
+   ========================================================================== */
+
+// ----- 6 new battle types (Steel/Ground/Rock count as Stone, Bug as Leaf, Flying as Normal) -----
+Object.assign(TYPES, {
+  fight:   { name: 'Fighting', color: '#e0623e', dark: '#9a3418', beats: ['normal', 'stone', 'dark'] },
+  psychic: { name: 'Psychic',  color: '#ff5a9a', dark: '#c02a68', beats: ['fight'] },
+  ghost:   { name: 'Ghost',    color: '#8a64d8', dark: '#4e3496', beats: ['psychic', 'ghost'] },
+  dark:    { name: 'Dark',     color: '#5e5068', dark: '#30263a', beats: ['psychic', 'ghost'] },
+  dragon:  { name: 'Dragon',   color: '#5a6cff', dark: '#2c38c0', beats: ['dragon'] },
+  fairy:   { name: 'Fairy',    color: '#ff8fd2', dark: '#cc4e98', beats: ['dragon', 'fight', 'dark'] }
+});
+TYPES.stone.beats.push('fairy');   // steel-hard Stone pals beat Fairy pals
+Object.assign(MOVES, {
+  karate:   { n: 'Karate Chop',    t: 'fight',   p: 42 }, brick:     { n: 'Brick Break',    t: 'fight',   p: 64 }, closecombat: { n: 'Close Combat', t: 'fight', p: 92 },
+  confusion:{ n: 'Confusion',      t: 'psychic', p: 42 }, psybeam:   { n: 'Psybeam',        t: 'psychic', p: 64 }, psychicmv:   { n: 'Psychic',      t: 'psychic', p: 92 },
+  astonish: { n: 'Astonish',       t: 'ghost',   p: 42 }, shadowball:{ n: 'Shadow Ball',    t: 'ghost',   p: 64 }, phantom:     { n: 'Phantom Force',t: 'ghost', p: 92 },
+  bite:     { n: 'Bite',           t: 'dark',    p: 42 }, crunch:    { n: 'Crunch',         t: 'dark',    p: 64 }, darkpulse:   { n: 'Dark Pulse',   t: 'dark',  p: 92 },
+  twister:  { n: 'Twister',        t: 'dragon',  p: 42 }, dragonbreath:{ n: 'Dragon Breath',t: 'dragon',  p: 64 }, dracometeor: { n: 'Draco Meteor', t: 'dragon', p: 92 },
+  fairywind:{ n: 'Fairy Wind',     t: 'fairy',   p: 42 }, dazzle:    { n: 'Dazzling Gleam', t: 'fairy',   p: 64 }, moonblast:   { n: 'Moonblast',    t: 'fairy', p: 92 }
+});
+Object.assign(MOVE_TIERS, {
+  fight: ['karate', 'brick', 'closecombat'], psychic: ['confusion', 'psybeam', 'psychicmv'], ghost: ['astonish', 'shadowball', 'phantom'],
+  dark: ['bite', 'crunch', 'darkpulse'], dragon: ['twister', 'dragonbreath', 'dracometeor'], fairy: ['fairywind', 'dazzle', 'moonblast']
+});
+const V3_GLYPHS = ({   // round type symbols, 24x24 (added to GLYPH in PART 10)
+  fight:   'M5 10a2 2 0 0 1 2-2h10a3 3 0 0 1 3 3v4a6 6 0 0 1-6 6h-3a6 6 0 0 1-6-6zM7 8V5.5a1.6 1.6 0 0 1 3.2 0V8M10.4 8V4.5a1.6 1.6 0 0 1 3.2 0V8M13.8 8V5.5a1.6 1.6 0 0 1 3.2 0V8',
+  psychic: 'M12 5C6.5 5 2.5 12 2.5 12s4 7 9.5 7 9.5-7 9.5-7S17.5 5 12 5zM12 8.5a3.5 3.5 0 1 0 0 7 3.5 3.5 0 1 0 0-7z',
+  ghost:   'M12 2.5a7 7 0 0 1 7 7V21l-2.3-1.8L14.3 21 12 19.2 9.7 21l-2.4-1.8L5 21V9.5a7 7 0 0 1 7-7z',
+  dark:    'M15 2.5A9.5 9.5 0 1 0 21.5 17 7.5 7.5 0 1 1 15 2.5z',
+  dragon:  'M3.5 20.5C6 12 10 6.5 20.5 3.5c-2.2 4-2.6 7.2-1.6 10.6-3-1.6-5.6-1.4-8.2 1 1-3 .6-5.2-1-6.8-1.6 4.2-3.2 8.6-6.2 12.2z',
+  fairy:   'M12 2c.9 5 2.8 7.4 9 10-6.2 2.6-8.1 5-9 10-.9-5-2.8-7.4-9-10 6.2-2.6 8.1-5 9-10z'
+});
+
+// ----- the art presets: size 1 = baby, 2 = middle, 3 = big, 4 = legendary -----
+const ART_SIZE = {
+  1: { scale: 0.92, body: { w: 29, h: 26, y: -27, top: 0.08 }, head: { w: 31, h: 26, y: -60 } },
+  2: { scale: 1.08, body: { w: 33, h: 31, y: -33, top: 0.08 }, head: { w: 33, h: 28, y: -73 } },
+  3: { scale: 1.25, body: { w: 37, h: 35, y: -37, top: 0.08 }, head: { w: 35, h: 30, y: -83 } },
+  4: { scale: 1.32, body: { w: 38, h: 36, y: -40, top: 0.08 }, head: { w: 34, h: 29, y: -88 } }
+};
+function v3art(size, a) {
+  const P = ART_SIZE[size], o = Object.assign({ eyes: { col: '#2a1a40' }, nose: 'dot', mouth: 'smile', feet: 'paws' }, a);
+  o.scale = a.scale || P.scale;
+  o.body = Object.assign({}, P.body, a.body || {});
+  if (a.head === false) delete o.head; else o.head = Object.assign({}, P.head, a.head || {});
+  if (!o.belly) o.belly = mixHex(o.c, '#ffffff', .6);
+  if (!o.acc) o.acc = o.c2; if (!o.acc2) o.acc2 = '#ffffff';
+  return o;
+}
+function mixHex(h1, h2, t) { const a = hex2rgb(h1), b = hex2rgb(h2), f = i => Math.round(a[i] + (b[i] - a[i]) * t).toString(16).padStart(2, '0'); return '#' + f(0) + f(1) + f(2); }
+const REAL_TYPES = {};   // the real Pokemon types, shown in the Pokedex
+function sp3(id, name, type, stage, o) {
+  const f = v => Math.min(125, Math.round(40 + (v - 40) * 0.8));
+  species(id, { name, type, stage, evolvesTo: o.evo, evoLvl: o.at, base: o.st.map(f), legendary: o.leg || undefined, extra: o.extra,
+    fact: o.fact, region: o.rg, branch: o.branch, from: o.from, art: v3art(o.size || (o.leg ? 4 : stage), o.art) });
+  REAL_TYPES[id] = o.real;
+}
+
+// ---------- KANTO ----------
+sp3('pikachu', 'Pikachu', 'spark', 1, { evo: 'raichu', at: 20, st: [35, 55, 45, 90], real: 'Electric', rg: 'kanto',
+  fact: 'Pikachu stores electricity in the red pouches on its cheeks. When it is happy, little sparks fly!',
+  art: { c: '#ffd83a', c2: '#d9a400', belly: '#fff3a0', acc: '#ff4a4a', acc2: '#3a2a10', tailc: '#ffd83a', v3: ['longears', 'bolttail', 'cheeks'], earS: 25, eyes: { col: '#2a1a0a' } } });
+sp3('raichu', 'Raichu', 'spark', 2, { st: [60, 90, 65, 110], real: 'Electric', rg: 'kanto', extra: [[12, 'karate']],
+  fact: 'Raichu\'s long tail works like a ground wire. Extra electricity flows safely down it into the ground.',
+  art: { c: '#ff9a2a', c2: '#c86a10', belly: '#fff0c0', acc: '#ffe14a', acc2: '#5a3a10', tailc: '#3a2a10', boltS: 1.25, arms: 1, v3: ['longears', 'bolttail', 'cheeks'], earS: 28, ears: null } });
+sp3('squirtle', 'Squirtle', 'wave', 1, { evo: 'wartortle', at: 8, st: [44, 50, 64, 43], real: 'Water', rg: 'kanto',
+  fact: 'Squirtle hides in its shell to stay safe, then sprays water from its mouth with amazing force.',
+  art: { c: '#7fd0ff', c2: '#3a90d0', belly: '#fff0b0', acc: '#c88a40', acc2: '#fff0b0', deco: ['shell'], tail: { t: 'paddle', s: 1 }, eyes: { col: '#7a2a10' } } });
+sp3('wartortle', 'Wartortle', 'wave', 2, { evo: 'blastoise', at: 17, st: [59, 65, 80, 58], real: 'Water', rg: 'kanto',
+  fact: 'Wartortle\'s fluffy tail is a sign of a long life. It gets darker as Wartortle grows older.',
+  art: { c: '#8aa8ff', c2: '#4a64d0', belly: '#fff0b0', acc: '#b8783a', deco: ['shell'], ears: { t: 'feathery', s: 14 }, tail: { t: 'feather', s: 1.2 }, arms: 1, eyes: { col: '#5a1a10' } } });
+sp3('blastoise', 'Blastoise', 'wave', 3, { st: [79, 85, 105, 78], real: 'Water', rg: 'kanto', extra: [[20, 'brick']],
+  fact: 'Blastoise has water cannons on its shell that can blast water hard enough to punch through steel!',
+  art: { c: '#4a8ae0', c2: '#2a5aa8', belly: '#fff0b0', acc: '#a8703a', deco: ['shell'], v3: ['cannons'], arms: 1, fierce: 0.4, body: { w: 40 }, eyes: { col: '#5a1a10' } } });
+sp3('eevee', 'Eevee', 'normal', 1, { evo: 'vaporeon', at: 20, branch: ['vaporeon', 'jolteon', 'flareon', 'espeon', 'umbreon', 'sylveon'], st: [55, 55, 55, 55], real: 'Normal', rg: 'kanto',
+  fact: 'Eevee can evolve into many different Pokemon. When yours evolves, YOU get to pick which one!',
+  art: { c: '#c88a50', c2: '#8a5a28', belly: '#fff0d0', acc: '#fff0d0', acc2: '#fff0d0', tailc: '#c88a50', ears: { t: 'pointy', s: 22 }, v3: ['ruff', 'puff'], eyes: { col: '#3a1a0a' } } });
+sp3('vaporeon', 'Vaporeon', 'wave', 2, { from: 'eevee', st: [130, 110, 77, 65], real: 'Water', rg: 'kanto',
+  fact: 'Vaporeon\'s body is so much like water that it can melt into a lake and become invisible!',
+  art: { c: '#7fd6ff', c2: '#3a98d0', belly: '#e0f8ff', acc: '#f0f8ff', ears: { t: 'fin', s: 16 }, tail: { t: 'fishtail', s: 1.3 }, v3: ['ruff'] } });
+sp3('jolteon', 'Jolteon', 'spark', 2, { from: 'eevee', st: [65, 110, 80, 130], real: 'Electric', rg: 'kanto',
+  fact: 'When Jolteon is charged with electricity, its fur stands up like sharp needles. Zap!',
+  art: { c: '#ffe04a', c2: '#d0a800', belly: '#fff8c0', acc: '#ffffff', ears: { t: 'pointy', s: 24 }, deco: ['spines'], v3: ['ruff'] } });
+sp3('flareon', 'Flareon', 'flame', 2, { from: 'eevee', st: [65, 130, 85, 65], real: 'Fire', rg: 'kanto',
+  fact: 'Flareon has a flame sac inside it. Its fluffy fur lets heat escape so it does not overheat.',
+  art: { c: '#ff7a3a', c2: '#c84a10', belly: '#ffe9a0', acc: '#ffe9a0', acc2: '#ffe9a0', tailc: '#ffe9a0', ears: { t: 'pointy', s: 22 }, v3: ['ruff', 'puff'] } });
+sp3('espeon', 'Espeon', 'psychic', 2, { from: 'eevee', st: [65, 130, 85, 110], real: 'Psychic', rg: 'johto',
+  fact: 'Espeon\'s fine fur can feel tiny changes in the air, so it can tell what is about to happen!',
+  art: { c: '#e8a8e8', c2: '#a86ab0', belly: '#f8e0f8', acc: '#ff3a5a', ears: { t: 'pointy', s: 24 }, tail: { t: 'ribbon', s: 1.2 }, v3: ['gem'] } });
+sp3('umbreon', 'Umbreon', 'dark', 2, { from: 'eevee', st: [95, 65, 130, 65], real: 'Dark', rg: 'johto',
+  fact: 'When the moon comes out, the yellow rings on Umbreon\'s body glow softly in the dark.',
+  art: { c: '#3a3a4a', c2: '#1a1a28', belly: '#4a4a5c', acc: '#ffd84a', acc2: '#3a3a4a', tailc: '#3a3a4a', ears: { t: 'pointy', s: 24 }, v3: ['rings', 'puff'], eyes: { col: '#ff3a3a' } } });
+sp3('sylveon', 'Sylveon', 'fairy', 2, { from: 'eevee', st: [95, 110, 95, 60], real: 'Fairy', rg: 'kalos',
+  fact: 'Sylveon wraps its ribbon feelers around a friend\'s arm to feel their mood and calm them down.',
+  art: { c: '#fff4fa', c2: '#e0a8c8', belly: '#ffffff', acc: '#ff8ac0', acc2: '#7ad0ff', ears: { t: 'pointy', s: 22 }, deco: ['ribbons'], tail: { t: 'ribbon', s: 1.2 }, v3: ['bowhead'], eyes: { col: '#3a7ad0' } } });
+sp3('gastly', 'Gastly', 'ghost', 1, { evo: 'haunter', at: 14, st: [30, 100, 35, 80], real: 'Ghost / Poison', rg: 'kanto',
+  fact: 'Gastly is made almost entirely of gas. A strong wind can blow it away!',
+  art: { c: '#3a2a5a', c2: '#1a1030', belly: '#3a2a5a', acc: '#b080ff', acc2: '#c8a0ff', head: false, float: 14, feet: 'none', body: { w: 25, h: 25, y: -40, top: 0 }, v3: ['wisp', 'aura'], eyes: { col: '#1a0a2a', s: 1.2 } } });
+sp3('haunter', 'Haunter', 'ghost', 2, { evo: 'gengar', at: 24, st: [45, 115, 50, 95], real: 'Ghost / Poison', rg: 'kanto',
+  fact: 'Haunter can float through walls. It likes to give people a spooky lick with its gassy tongue!',
+  art: { c: '#8a6ac8', c2: '#4a2a8a', belly: '#9a7ad8', acc: '#5a3a9a', acc2: '#c8a0ff', head: false, float: 14, feet: 'none', arms: 1, ears: { t: 'pointy', s: 16 }, body: { w: 30, h: 30, y: -40, top: 0.05 }, v3: ['wisp', 'spikes'], eyes: { col: '#3a0a4a' } } });
+sp3('gengar', 'Gengar', 'ghost', 3, { st: [60, 130, 70, 110], real: 'Ghost / Poison', rg: 'kanto', extra: [[16, 'crunch']],
+  fact: 'Gengar loves to hide in shadows. If a room suddenly feels chilly, a Gengar might be nearby!',
+  art: { c: '#7a58c0', c2: '#3a2280', belly: '#8a68d0', acc: '#6a48b0', head: false, arms: 1, ears: { t: 'pointy', s: 18 }, body: { w: 40, h: 37, y: -38, top: 0.1 }, v3: ['spikes'], fierce: 0.4, eyes: { col: '#ff3a3a' } } });
+sp3('snorlax', 'Snorlax', 'normal', 1, { st: [160, 110, 87, 30], real: 'Normal', rg: 'kanto', size: 3, extra: [[12, 'crunch']],
+  fact: 'Snorlax eats about 400 kilograms of food a day, then takes a nap. Kids love to play on its belly!',
+  art: { c: '#3a6a7a', c2: '#1e4250', belly: '#f4e6c8', head: false, scale: 1.3, body: { w: 48, h: 42, y: -42, top: 0.22 }, ears: { t: 'pointy', s: 10 }, arms: 1, eyes: { t: 'sleepy', col: '#1a1a1a' } } });
+sp3('dratini', 'Dratini', 'dragon', 1, { evo: 'dragonair', at: 18, st: [41, 64, 50, 50], real: 'Dragon', rg: 'kanto',
+  fact: 'Dratini was once thought to be just a myth. It sheds its skin many times as it grows longer.',
+  art: { c: '#7aa8ff', c2: '#3a64d0', belly: '#ffffff', acc: '#ffffff', feet: 'none', ears: { t: 'fin', s: 12 }, body: { w: 22, h: 22, y: -22 }, head: { w: 28, h: 24, y: -52 }, v3: ['serpent'] } });
+sp3('dragonair', 'Dragonair', 'dragon', 2, { evo: 'dragonite', at: 28, st: [61, 84, 70, 70], real: 'Dragon', rg: 'kanto',
+  fact: 'Dragonair can change the weather. The shiny crystals on its body hold weather energy.',
+  art: { c: '#5a9aff', c2: '#2a5ad0', belly: '#ffffff', acc: '#3ad0ff', feet: 'none', ears: { t: 'feathery', s: 13 }, body: { w: 26, h: 26, y: -27 }, head: { w: 30, h: 26, y: -62 }, deco: ['sparkles'], v3: ['serpent', 'gem'] } });
+sp3('dragonite', 'Dragonite', 'dragon', 3, { st: [91, 134, 100, 80], real: 'Dragon / Flying', rg: 'kanto', extra: [[20, 'bigwave']],
+  fact: 'Dragonite can fly around the whole world in about 16 hours, and it helps sailors lost at sea!',
+  art: { c: '#ffb04a', c2: '#d07a10', belly: '#fff0b0', acc: '#5ac8b0', ears: { t: 'antenna', s: 18 }, tail: { t: 'stub', s: 1.3 }, arms: 1, body: { w: 42, h: 37 }, v3: ['drakewings'], eyes: { col: '#3a1a0a' } } });
+sp3('mewtwo', 'Mewtwo', 'psychic', 1, { leg: true, st: [106, 154, 90, 130], real: 'Psychic', rg: 'kanto', extra: [[1, 'shadowball'], [1, 'psychicmv']],
+  fact: 'Mewtwo was made by scientists from Mew. It is one of the most powerful Pokemon ever!',
+  art: { c: '#e8dcf0', c2: '#a890c0', belly: '#c8a8e0', acc: '#b070e0', acc2: '#c080ff', ears: { t: 'pointy', s: 15 }, tail: { t: 'ribbon', s: 1.7 }, arms: 1, body: { w: 32, h: 38 }, v3: ['aura'], fierce: 0.5, eyes: { col: '#8a2ad0' } } });
+
+// ---------- JOHTO ----------
+sp3('chikorita', 'Chikorita', 'leaf', 1, { st: [45, 49, 65, 45], real: 'Grass', rg: 'johto',
+  fact: 'Chikorita waves the big leaf on its head to spread a sweet, calming smell.',
+  art: { c: '#b8f08a', c2: '#6ab84a', belly: '#e8ffd0', acc: '#3fc15a', horns: { t: 'sprout', s: 1.5 }, eyes: { col: '#7a1a1a' } } });
+sp3('cyndaquil', 'Cyndaquil', 'flame', 1, { evo: 'quilava', at: 28, st: [39, 60, 50, 65], real: 'Fire', rg: 'johto',
+  fact: 'Cyndaquil is shy. When it gets surprised, flames burst out of its back!',
+  art: { c: '#3a5a7a', c2: '#1e3450', belly: '#ffe8a0', acc: '#ff5a1c', acc2: '#ffcf33', deco: ['flamemane'], eyes: { t: 'sleepy', col: '#1a1a1a' }, body: { w: 31 } } });
+sp3('quilava', 'Quilava', 'flame', 2, { evo: 'typhlosion', at: 34, st: [58, 80, 65, 80], real: 'Fire', rg: 'johto',
+  fact: 'Quilava scares off bullies with the heat of its flames, and it is super quick on its feet.',
+  art: { c: '#3a5a7a', c2: '#1e3450', belly: '#ffe8a0', acc: '#ff4d1c', acc2: '#ffcf33', deco: ['flamemane', 'headflame'], body: { w: 35, h: 28 }, eyes: { col: '#8a2a0a' } } });
+sp3('typhlosion', 'Typhlosion', 'flame', 3, { st: [78, 109, 82, 100], real: 'Fire', rg: 'johto', extra: [[20, 'rockroll']],
+  fact: 'Typhlosion hides behind a shimmering wall of heat when it gets ready to battle.',
+  art: { c: '#3a5072', c2: '#1a2a48', belly: '#ffe8a0', acc: '#ff3d1c', acc2: '#ffe14a', deco: ['sunmane'], arms: 1, fierce: 0.5, eyes: { col: '#c43c00' } } });
+sp3('totodile', 'Totodile', 'wave', 1, { st: [50, 65, 64, 43], real: 'Water', rg: 'johto', extra: [[8, 'bite']],
+  fact: 'Totodile has super strong jaws and loves to chomp on things, even playfully on its Trainer!',
+  art: { c: '#5ab8ff', c2: '#2a78c0', belly: '#fff0a0', acc: '#ff5a3a', tail: { t: 'paddle', s: 1 }, arms: 1, v3: ['spikes'], eyes: { col: '#7a1a1a' } } });
+sp3('lugia', 'Lugia', 'psychic', 1, { leg: true, st: [106, 90, 154, 110], real: 'Psychic / Flying', rg: 'johto', extra: [[1, 'bigwave'], [1, 'psychicmv']],
+  fact: 'Lugia sleeps deep under the sea. Stories say one flap of its wings can cause a 40-day storm!',
+  art: { c: '#f4f6ff', c2: '#a8b4d8', belly: '#c8d4ff', acc: '#3a5aa8', acc2: '#7ad0ff', wings: { t: 'angel', s: 1.4 }, tail: { t: 'feather', s: 1.3 }, float: 12, feet: 'none', v3: ['aura', 'spikes'], eyes: { col: '#2a4aa8' } } });
+
+// ---------- HOENN ----------
+sp3('treecko', 'Treecko', 'leaf', 1, { st: [40, 65, 45, 70], real: 'Grass', rg: 'hoenn',
+  fact: 'Treecko has tiny hooks on the bottoms of its feet, so it can climb straight up walls!',
+  art: { c: '#7ad07a', c2: '#3a8a3a', belly: '#ff9a8a', acc2: '#2a7a3a', tailc: '#2a7a3a', arms: 1, v3: ['puff'], eyes: { col: '#d09a00' } } });
+sp3('torchic', 'Torchic', 'flame', 1, { st: [45, 70, 50, 45], real: 'Fire', rg: 'hoenn',
+  fact: 'Torchic has a fire sac in its tummy, so it feels warm to hug. It follows its Trainer everywhere.',
+  art: { c: '#ffa04a', c2: '#d06a1a', belly: '#ffe080', acc: '#ff5a1c', acc2: '#ffd23f', head: false, body: { w: 28, h: 30, y: -32, top: 0.1 }, deco: ['flamecrest'], nose: 'beak', feet: 'claws', wings: { t: 'fold', s: 0.7 } } });
+sp3('mudkip', 'Mudkip', 'wave', 1, { evo: 'marshtomp', at: 33, st: [50, 70, 50, 40], real: 'Water', rg: 'hoenn',
+  fact: 'The fin on Mudkip\'s head works like a radar. It can sense what is happening in the water nearby.',
+  art: { c: '#6ab8ff', c2: '#2a78c8', belly: '#ffffff', acc: '#ff9a3a', acc2: '#ffffff', ears: { t: 'fin', s: 14 }, deco: ['dropcrest'], tail: { t: 'fishtail', s: 0.9 }, v3: ['cheeks'] } });
+sp3('marshtomp', 'Marshtomp', 'wave', 2, { evo: 'swampert', at: 39, st: [70, 85, 70, 50], real: 'Water / Ground', rg: 'hoenn', extra: [[12, 'rockroll']],
+  fact: 'Marshtomp is stronger on land than Mudkip and loves to play in muddy marshes.',
+  art: { c: '#6ab0f0', c2: '#2a6ab8', belly: '#b8d8ff', acc: '#ff9a3a', ears: { t: 'fin', s: 16 }, deco: ['dropcrest'], arms: 1, tail: { t: 'fishtail', s: 1 }, v3: ['cheeks'] } });
+sp3('swampert', 'Swampert', 'wave', 3, { st: [100, 110, 90, 60], real: 'Water / Ground', rg: 'hoenn', extra: [[12, 'boulder']],
+  fact: 'Swampert is so strong it can drag a boulder heavier than a car while it swims!',
+  art: { c: '#4a8ae0', c2: '#2a5aa8', belly: '#a8c8ff', acc: '#ff8a2a', ears: { t: 'fin', s: 18 }, deco: ['wavecrown'], arms: 1, body: { w: 42 }, v3: ['cheeks', 'bigfins'], fierce: 0.4 } });
+sp3('ralts', 'Ralts', 'psychic', 1, { evo: 'kirlia', at: 32, st: [28, 45, 35, 40], real: 'Psychic / Fairy', rg: 'hoenn',
+  fact: 'Ralts uses the horns on its head to feel people\'s emotions. It hides when someone is grumpy.',
+  art: { c: '#ffffff', c2: '#c8c8d8', headc: '#7ad08a', belly: '#ffffff', acc: '#ff6a8a', feet: 'none', body: { top: 0.3 }, head: { h: 28 }, v3: ['gem'], eyes: { col: '#d02a4a' } } });
+sp3('kirlia', 'Kirlia', 'psychic', 2, { evo: 'gardevoir', at: 38, st: [38, 65, 55, 50], real: 'Psychic / Fairy', rg: 'hoenn',
+  fact: 'Kirlia loves to dance when its Trainer is happy, spinning gracefully on its toes.',
+  art: { c: '#ffffff', c2: '#c0c0d0', headc: '#6ac87a', belly: '#ffffff', acc: '#ff6a8a', feet: 'none', arms: 1, body: { w: 28, top: 0.4 }, v3: ['gem'], eyes: { col: '#d02a4a' } } });
+sp3('gardevoir', 'Gardevoir', 'psychic', 3, { st: [68, 125, 105, 80], real: 'Psychic / Fairy', rg: 'hoenn', extra: [[1, 'dazzle'], [20, 'moonblast']],
+  fact: 'Gardevoir will protect its Trainer with all of its power. It can even make a tiny black hole!',
+  art: { c: '#ffffff', c2: '#c0c0d8', headc: '#5ac07a', belly: '#ffffff', acc: '#ff5a7a', acc2: '#5ac07a', feet: 'none', arms: 1, body: { w: 32, h: 38, top: 0.45 }, v3: ['gem', 'cape'], eyes: { col: '#d02a4a' } } });
+sp3('rayquaza', 'Rayquaza', 'dragon', 1, { leg: true, st: [105, 150, 90, 95], real: 'Dragon / Flying', rg: 'hoenn', extra: [[1, 'sunblast'], [1, 'dracometeor']],
+  fact: 'Rayquaza flies high above the clouds in the ozone layer, and it almost never comes down.',
+  art: { c: '#3ac06a', c2: '#1a7a3a', belly: '#ffe04a', acc: '#ffd23f', acc2: '#ff4a4a', ears: { t: 'fin', s: 18 }, feet: 'none', float: 16, body: { w: 28, h: 30 }, v3: ['serpent', 'rings', 'aura'], fierce: 0.5, eyes: { col: '#ffd23f' } } });
+
+// ---------- SINNOH ----------
+sp3('turtwig', 'Turtwig', 'leaf', 1, { st: [55, 68, 60, 31], real: 'Grass', rg: 'sinnoh',
+  fact: 'Turtwig\'s shell is made of soil. It gets harder when Turtwig drinks water.',
+  art: { c: '#8ad06a', c2: '#4a9a3a', belly: '#ffe8a0', acc: '#a07040', deco: ['shell'], horns: { t: 'sprout', s: 1.2 }, eyes: { col: '#3a1a0a' } } });
+sp3('chimchar', 'Chimchar', 'flame', 1, { st: [44, 58, 44, 61], real: 'Fire', rg: 'sinnoh', extra: [[10, 'karate']],
+  fact: 'The flame on Chimchar\'s tail is made of gas from its tummy. Even rain can\'t put it out!',
+  art: { c: '#ff9a3a', c2: '#c86a1a', belly: '#ffe8c0', acc: '#ff4d1c', acc2: '#ffd23f', tail: { t: 'flame', s: 1 }, ears: { t: 'round', s: 10 }, arms: 1, mark: 'blush' } });
+sp3('piplup', 'Piplup', 'wave', 1, { st: [53, 61, 56, 40], real: 'Water', rg: 'sinnoh',
+  fact: 'Piplup is very proud and does not like to accept food from people. It is a great swimmer!',
+  art: { c: '#5ab0ff', c2: '#2a6ac8', belly: '#ffffff', acc: '#ffd23f', headc: '#3a7ad8', nose: 'beak', wings: { t: 'fold', s: 0.8 }, feet: 'claws', deco: ['dropcrest'] } });
+sp3('riolu', 'Riolu', 'fight', 1, { evo: 'lucario', at: 40, st: [40, 70, 40, 60], real: 'Fighting', rg: 'sinnoh',
+  fact: 'Riolu can see the aura of living things and uses it to talk with friends far away.',
+  art: { c: '#4a9ae0', c2: '#2a5aa8', belly: '#202838', acc: '#202838', ears: { t: 'pointy', s: 16 }, tail: { t: 'stub', s: 1 }, arms: 1, eyes: { col: '#d02a2a' } } });
+sp3('lucario', 'Lucario', 'fight', 2, { st: [70, 115, 70, 90], real: 'Fighting / Steel', rg: 'sinnoh', extra: [[1, 'boulder']],
+  fact: 'Lucario can sense the aura of people and Pokemon, and even tell what they are thinking.',
+  art: { c: '#4a8ae0', c2: '#20508a', belly: '#ffe080', acc: '#202838', acc2: '#7ad0ff', ears: { t: 'pointy', s: 20 }, tail: { t: 'stub', s: 1 }, arms: 1, body: { w: 31, h: 34 }, v3: ['chestspike', 'aura'], fierce: 0.4, eyes: { col: '#d02a2a' }, size: 3 } });
+sp3('gible', 'Gible', 'dragon', 1, { evo: 'gabite', at: 39, st: [58, 70, 45, 42], real: 'Dragon / Ground', rg: 'sinnoh',
+  fact: 'Gible lives in warm caves and loves to hide in small holes in the walls.',
+  art: { c: '#4a5aa8', c2: '#2a3478', belly: '#ff7a5a', acc: '#4a5aa8', ears: { t: 'fin', s: 14 }, v3: ['spikes'], eyes: { col: '#1a1a3a' } } });
+sp3('gabite', 'Gabite', 'dragon', 2, { evo: 'garchomp', at: 46, st: [68, 90, 60, 82], real: 'Dragon / Ground', rg: 'sinnoh',
+  fact: 'Gabite collects shiny gems and keeps them in its nest, like a treasure hunter!',
+  art: { c: '#4a54a0', c2: '#2a3070', belly: '#ff7a5a', acc: '#4a54a0', ears: { t: 'fin', s: 18 }, arms: 1, v3: ['spikes', 'bigfins'] } });
+sp3('garchomp', 'Garchomp', 'dragon', 3, { st: [108, 130, 90, 102], real: 'Dragon / Ground', rg: 'sinnoh', extra: [[20, 'boulder']],
+  fact: 'Garchomp can fly as fast as a jet plane by folding its fins back like wings!',
+  art: { c: '#3a4a98', c2: '#202c68', belly: '#ff6a4a', acc: '#3a4a98', acc2: '#ffd23f', ears: { t: 'fin', s: 22 }, arms: 1, tail: { t: 'stinger', s: 1.2 }, v3: ['spikes', 'bigfins'], fierce: 0.6, eyes: { col: '#ffd23f' } } });
+
+// ---------- UNOVA ----------
+sp3('zorua', 'Zorua', 'dark', 1, { evo: 'zoroark', at: 46, st: [40, 80, 40, 65], real: 'Dark', rg: 'unova',
+  fact: 'Zorua can disguise itself as a person or another Pokemon, but it often forgets to hide its tail!',
+  art: { c: '#4a4a5a', c2: '#2a2a38', belly: '#5a5a6c', acc: '#ff4a5a', acc2: '#ff4a5a', tailc: '#3a3a48', ears: { t: 'pointy', s: 20 }, deco: ['headflame'], v3: ['puff'], eyes: { col: '#2ab0e0' } } });
+sp3('zoroark', 'Zoroark', 'dark', 2, { st: [60, 120, 60, 105], real: 'Dark', rg: 'unova', extra: [[12, 'shadowball']],
+  fact: 'Zoroark can make huge illusions to fool a whole crowd and protect its pack.',
+  art: { c: '#4a4a5a', c2: '#202030', belly: '#5a5a6c', acc: '#e03a4a', acc2: '#e03a4a', ears: { t: 'pointy', s: 22 }, arms: 1, v3: ['cape'], fierce: 0.5, eyes: { col: '#2ab0e0' }, size: 3 } });
+sp3('axew', 'Axew', 'dragon', 1, { evo: 'fraxure', at: 45, st: [46, 87, 50, 57], real: 'Dragon', rg: 'unova',
+  fact: 'Axew uses its tusks to crush berries. If a tusk breaks, a stronger one grows back!',
+  art: { c: '#a8d870', c2: '#5a8a3a', belly: '#e8f8c8', acc: '#c83a2a', acc2: '#c83a2a', v3: ['tusks'], eyes: { col: '#c83a2a' } } });
+sp3('fraxure', 'Fraxure', 'dragon', 2, { evo: 'haxorus', at: 51, st: [66, 117, 60, 67], real: 'Dragon', rg: 'unova',
+  fact: 'Fraxure sharpens its tusks on river rocks after every battle.',
+  art: { c: '#7a9a5a', c2: '#3a5a2a', belly: '#c8d8a8', acc: '#2a2a2a', acc2: '#3a3a3a', arms: 1, v3: ['tusks'], eyes: { col: '#c83a2a' } } });
+sp3('haxorus', 'Haxorus', 'dragon', 3, { st: [76, 147, 80, 97], real: 'Dragon', rg: 'unova', extra: [[20, 'closecombat']],
+  fact: 'Haxorus\'s tusks are so tough they can cut through steel without a scratch.',
+  art: { c: '#e8d040', c2: '#a88a10', belly: '#3a3a3a', acc: '#2a2a2a', acc2: '#c83a2a', arms: 1, v3: ['tusks'], fierce: 0.6, eyes: { col: '#c83a2a' } } });
+
+// ---------- KALOS ----------
+sp3('froakie', 'Froakie', 'wave', 1, { evo: 'frogadier', at: 51, st: [41, 62, 42, 71], real: 'Water', rg: 'kalos',
+  fact: 'Froakie\'s bubbly foam collar protects its skin and softens any bumps.',
+  art: { c: '#7ad0ff', c2: '#3a8ac8', belly: '#e8f8ff', acc: '#ffffff', deco: ['bubbles'], v3: ['ruff'], eyes: { col: '#d0a000' } } });
+sp3('frogadier', 'Frogadier', 'wave', 2, { evo: 'greninja', at: 57, st: [54, 83, 54, 97], real: 'Water', rg: 'kalos',
+  fact: 'Frogadier is speedy. It can throw foam-covered pebbles and hit a can 100 metres away!',
+  art: { c: '#5ab0f0', c2: '#2a6ab0', belly: '#e8f8ff', acc: '#ffffff', arms: 1, deco: ['bubbles'], v3: ['ruff'], eyes: { col: '#d0a000' } } });
+sp3('greninja', 'Greninja', 'wave', 3, { st: [72, 103, 69, 122], real: 'Water / Dark', rg: 'kalos', extra: [[1, 'darkpulse']],
+  fact: 'Greninja moves like a ninja and throws spinning stars made of water!',
+  art: { c: '#2a5ab0', c2: '#102a70', belly: '#f4e8c8', acc: '#ff7aa8', arms: 1, ears: { t: 'fin', s: 12 }, v3: ['tongue'], fierce: 0.5, eyes: { col: '#ff3a3a' } } });
+
+// ---------- ALOLA ----------
+sp3('decidueye', 'Decidueye', 'leaf', 3, { st: [78, 107, 100, 70], real: 'Grass / Ghost', rg: 'alola', extra: [[1, 'shadowball'], [20, 'phantom']],
+  fact: 'Decidueye is an archer. It shoots arrow feathers so well it can hit a tiny pebble far away.',
+  art: { c: '#8a6a40', c2: '#4a3018', belly: '#f4e6c8', acc: '#3a8a3a', acc2: '#2f7a3a', head: false, body: { w: 36, h: 40, y: -41, top: 0.12 }, ears: { t: 'leaftuft', s: 22 }, wings: { t: 'fold', s: 1.4 }, feet: 'claws', mark: 'owlface', v3: ['cape'], fierce: 0.4, eyes: { col: '#ff8a00', t: 'owl', s: 1.3 }, nose: 'beak', mouth: 'none' } });
+sp3('mimikyu', 'Mimikyu', 'ghost', 1, { st: [55, 90, 105, 96], real: 'Ghost / Fairy', rg: 'alola', extra: [[1, 'fairywind'], [14, 'dazzle']], size: 2,
+  fact: 'Mimikyu wears a costume that looks like Pikachu because it really wants to make friends.',
+  art: { c: '#ffe680', c2: '#c8a840', belly: '#ffe680', acc: '#3a2a2a', acc2: '#3a2a2a', head: false, body: { w: 30, h: 36, y: -36, top: 0.35 }, ears: { t: 'pointy', s: 18 }, feet: 'none', mark: 'blush', v3: ['ragcloth'], eyes: { col: '#1a1a1a' } } });
+
+// ---------- GALAR ----------
+sp3('scorbunny', 'Scorbunny', 'flame', 1, { evo: 'raboot', at: 63, st: [50, 71, 40, 69], real: 'Fire', rg: 'galar',
+  fact: 'Scorbunny\'s feet heat up when it runs, and it can dash super fast!',
+  art: { c: '#ffffff', c2: '#c8c8d0', belly: '#ffffff', acc: '#ff6a3a', acc2: '#ff7a3a', v3: ['longears'], earS: 26, tail: { t: 'stub', s: 1 }, eyes: { col: '#d03a2a' } } });
+sp3('raboot', 'Raboot', 'flame', 2, { evo: 'cinderace', at: 69, st: [65, 86, 60, 94], real: 'Fire', rg: 'galar', extra: [[12, 'karate']],
+  fact: 'Raboot juggles pebbles with its feet like a soccer player warming up.',
+  art: { c: '#e8e8ec', c2: '#a8a8b8', belly: '#ffffff', acc: '#5a6a7a', acc2: '#ff7a3a', arms: 1, v3: ['longears', 'ruff'], earS: 28, eyes: { col: '#d03a2a' } } });
+sp3('cinderace', 'Cinderace', 'flame', 3, { st: [80, 116, 75, 119], real: 'Fire', rg: 'galar', extra: [[1, 'closecombat']],
+  fact: 'Cinderace kicks pebbles into blazing soccer balls. It is a superstar striker!',
+  art: { c: '#ffffff', c2: '#c0c0cc', belly: '#ffffff', acc: '#ff5a3a', acc2: '#ff7a3a', arms: 1, deco: ['flamecrest'], v3: ['longears'], earS: 32, fierce: 0.3, body: { w: 31 }, eyes: { col: '#d03a2a' } } });
+sp3('rookidee', 'Rookidee', 'normal', 1, { evo: 'corvisquire', at: 62, st: [38, 47, 35, 57], real: 'Flying', rg: 'galar',
+  fact: 'Rookidee is tiny but brave. It will stand up to Pokemon much bigger than itself!',
+  art: { c: '#4a7ae0', c2: '#2a4aa0', belly: '#ffe0d0', acc: '#ff4a3a', head: false, body: { w: 27, h: 28, y: -30, top: 0.1 }, nose: 'beak', wings: { t: 'fold', s: 0.8 }, feet: 'claws', eyes: { col: '#d02a2a' } } });
+sp3('corvisquire', 'Corvisquire', 'normal', 2, { evo: 'corviknight', at: 68, st: [68, 67, 55, 77], real: 'Flying', rg: 'galar',
+  fact: 'Corvisquire is clever enough to use tools, like throwing stones in battle.',
+  art: { c: '#3a5ab0', c2: '#1a3070', belly: '#c8d0ff', head: false, body: { w: 31, h: 34, y: -36, top: 0.1 }, nose: 'beak', wings: { t: 'bird', s: 1.1 }, feet: 'claws', fierce: 0.3, eyes: { col: '#d02a2a' } } });
+sp3('corviknight', 'Corviknight', 'stone', 3, { st: [98, 87, 95, 67], real: 'Flying / Steel', rg: 'galar', extra: [[1, 'megabonk']],
+  fact: 'Corviknight is the strongest bird in Galar. There, it works as a flying taxi!',
+  art: { c: '#3a3a5a', c2: '#1a1a30', belly: '#5a5a7a', acc: '#c0c8e0', head: false, body: { w: 37, h: 40, y: -41, top: 0.1 }, nose: 'beak', wings: { t: 'bird', s: 1.5 }, feet: 'claws', v3: ['spikes'], fierce: 0.6, eyes: { col: '#ff3a3a' } } });
+sp3('dreepy', 'Dreepy', 'ghost', 1, { evo: 'drakloak', at: 64, st: [28, 60, 30, 82], real: 'Dragon / Ghost', rg: 'galar', extra: [[6, 'twister']],
+  fact: 'Dreepy is a little ghost dragon. Dragapult carries it around and plays with it.',
+  art: { c: '#7ad0b0', c2: '#3a8a70', belly: '#c8f0e0', acc: '#3a8a70', acc2: '#a8ffe0', head: false, float: 14, feet: 'none', body: { w: 22, h: 24, y: -36, top: 0.05 }, tail: { t: 'ribbon', s: 0.8 }, v3: ['wisp'], eyes: { col: '#d0a000' } } });
+sp3('drakloak', 'Drakloak', 'ghost', 2, { evo: 'dragapult', at: 71, st: [68, 80, 50, 102], real: 'Dragon / Ghost', rg: 'galar', extra: [[6, 'dragonbreath']],
+  fact: 'Drakloak flies super fast while babysitting a Dreepy on its head.',
+  art: { c: '#5ab8a0', c2: '#2a7060', belly: '#b0e8d8', acc: '#2a7060', acc2: '#a8ffe0', head: false, float: 14, feet: 'none', body: { w: 27, h: 30, y: -40, top: 0.08 }, tail: { t: 'ribbon', s: 1 }, v3: ['wisp', 'dreepyhorns'], eyes: { col: '#d0a000' } } });
+sp3('dragapult', 'Dragapult', 'ghost', 3, { st: [88, 120, 70, 142], real: 'Dragon / Ghost', rg: 'galar', extra: [[1, 'dracometeor']],
+  fact: 'Dragapult keeps Dreepy in the holes of its horns and launches them at super speed!',
+  art: { c: '#3a9a8a', c2: '#1a5a50', belly: '#8ad0c0', acc: '#1a5a50', acc2: '#a8ffe0', float: 16, feet: 'none', arms: 1, tail: { t: 'ribbon', s: 1.4 }, v3: ['dreepyhorns', 'wisp'], fierce: 0.5, eyes: { col: '#ffd23f' } } });
+
+// ---------- PALDEA ----------
+sp3('sprigatito', 'Sprigatito', 'leaf', 1, { evo: 'floragato', at: 69, st: [40, 61, 45, 65], real: 'Grass', rg: 'paldea',
+  fact: 'Sprigatito\'s fur smells sweet like plants. It rubs it on its Trainer to say "you are my friend"!',
+  art: { c: '#7ad06a', c2: '#3a8a3a', belly: '#e8ffd8', acc: '#ff7ab0', acc2: '#3a8a3a', tailc: '#5ab84a', ears: { t: 'pointy', s: 18 }, mark: 'blush', v3: ['puff'], eyes: { col: '#2a7a3a' } } });
+sp3('floragato', 'Floragato', 'leaf', 2, { evo: 'meowscarada', at: 75, st: [61, 80, 60, 83], real: 'Grass', rg: 'paldea',
+  fact: 'Floragato hides a vine as strong as steel in the fur on its chest.',
+  art: { c: '#5ac06a', c2: '#2a7a3a', belly: '#d8f8d0', acc: '#ff6aa0', acc2: '#2f8a3a', ears: { t: 'pointy', s: 20 }, deco: ['flower'], arms: 1, v3: ['cape'], eyes: { col: '#2a7a3a' } } });
+sp3('meowscarada', 'Meowscarada', 'leaf', 3, { st: [76, 110, 70, 123], real: 'Grass / Dark', rg: 'paldea', extra: [[1, 'darkpulse']],
+  fact: 'Meowscarada hides flower bombs in its cape, just like a stage magician doing tricks!',
+  art: { c: '#3a9a4a', c2: '#1a5a2a', belly: '#2a2a3a', acc: '#ff5a8a', acc2: '#2a6a3a', ears: { t: 'pointy', s: 22 }, deco: ['bigflower'], arms: 1, v3: ['cape'], fierce: 0.5, eyes: { col: '#ff4a7a' } } });
+sp3('tinkatink', 'Tinkatink', 'fairy', 1, { evo: 'tinkatuff', at: 68, st: [50, 45, 55, 58], real: 'Fairy / Steel', rg: 'paldea', extra: [[6, 'pebble']],
+  fact: 'Tinkatink builds its own hammer by banging bits of metal together.',
+  art: { c: '#ff9ad0', c2: '#d06aa0', belly: '#ffffff', acc: '#a8b0c0', ears: { t: 'round', s: 10 }, v3: ['hammer'], hammerS: 0.7, eyes: { col: '#3a3aa0' } } });
+sp3('tinkatuff', 'Tinkatuff', 'fairy', 2, { evo: 'tinkaton', at: 74, st: [65, 55, 70, 78], real: 'Fairy / Steel', rg: 'paldea', extra: [[6, 'rockroll']],
+  fact: 'Tinkatuff collects scraps of metal to make its hammer bigger and stronger.',
+  art: { c: '#ff8ac8', c2: '#c85a98', belly: '#ffffff', acc: '#8a92a8', ears: { t: 'round', s: 11 }, arms: 1, v3: ['hammer'], hammerS: 1, size: 1, eyes: { col: '#3a3aa0' } } });
+sp3('tinkaton', 'Tinkaton', 'fairy', 3, { st: [85, 75, 90, 94], real: 'Fairy / Steel', rg: 'paldea', extra: [[1, 'boulder']],
+  fact: 'Tinkaton swings a giant hammer it built itself. It can even bonk a Corviknight out of the sky!',
+  art: { c: '#ff8ac8', c2: '#c0508e', belly: '#ffffff', acc: '#7a8098', ears: { t: 'round', s: 12 }, arms: 1, v3: ['hammer'], hammerS: 1.5, size: 2, fierce: 0.3, eyes: { col: '#3a3aa0' } } });
+sp3('koraidon', 'Koraidon', 'fight', 1, { leg: true, st: [100, 135, 105, 135], real: 'Fighting / Dragon', rg: 'paldea', extra: [[1, 'dracometeor'], [1, 'sunblast']],
+  fact: 'Koraidon is a legendary Pokemon from the ancient past. It can turn into a ride and race across Paldea!',
+  art: { c: '#ff4a3a', c2: '#a8201a', belly: '#ffe0a0', acc: '#ffd23f', acc2: '#ff9a3a', arms: 1, tail: { t: 'stinger', s: 1.3 }, v3: ['drakewings', 'aura', 'spikes'], fierce: 0.6, eyes: { col: '#2a1a0a' } } });
+sp3('miraidon', 'Miraidon', 'spark', 1, { leg: true, st: [100, 135, 100, 135], real: 'Electric / Dragon', rg: 'paldea', extra: [[1, 'dracometeor'], [1, 'clap']],
+  fact: 'Miraidon is a legendary Pokemon from the future. It can glide through the sky like a speedy hoverbike!',
+  art: { c: '#4a3aa8', c2: '#20186a', belly: '#ffffff', acc: '#3af0ff', acc2: '#a87aff', arms: 1, tail: { t: 'ribbon', s: 1.4 }, deco: ['zigzag'], v3: ['drakewings', 'aura'], fierce: 0.5, eyes: { col: '#ffd23f' } } });
+
+// ---------- the first 30 Pokemon get real Pokedex facts, real types and finished evolution lines ----------
+const V3_FIX = {
+  cindrel: ['Fire', 'The flame on Charmander\'s tail shows how it feels. It burns extra bright when Charmander is happy!'],
+  blazeroar: ['Fire', 'Charmeleon swings its fiery tail in battle and loves a strong opponent.'],
+  solarmane: ['Fire / Flying', 'Charizard flies high in the sky. Its fire is so hot it can melt boulders!'],
+  pipple: ['Water', 'Oshawott battles with the scalchop shell on its tummy. It can also use it to crack open berries!'],
+  rippler: ['Water', 'Dewott practises sword moves with its two scalchops every single day.'],
+  tidecrown: ['Water', 'Samurott pulls a sword out of the armour on its front legs, faster than you can blink!'],
+  leafawn: ['Grass / Poison', 'Bulbasaur is born with a plant seed on its back. The seed grows as Bulbasaur grows!'],
+  thornbuck: ['Grass / Poison', 'When the bud on Ivysaur\'s back gets heavy, it is getting ready to bloom.'],
+  elderstag: ['Grass / Poison', 'Venusaur\'s giant flower soaks up sunshine. After rain, the flower smells extra sweet!'],
+  zipbee: ['Bug / Electric', 'Joltik is one of the tiniest Pokemon. It rides on bigger Pokemon to soak up static electricity.'],
+  stormbuzz: ['Bug / Electric', 'Galvantula spins electric webs that give a zap to anything that touches them.'],
+  woolt: ['Electric', 'Mareep\'s fluffy wool stores static electricity. Rub it and it puffs up!'],
+  stormram: ['Electric', 'Flaaffy\'s pink skin does not hold static well, so its wool only grows on its head and tail.'],
+  pebblo: ['Water / Rock', 'Tirtouga is a fossil Pokemon from long, long ago. It could dive almost a kilometre deep!'],
+  boulderon: ['Water / Rock', 'Carracosta\'s flippers are so strong it could slap a hole right through a boat!'],
+  cragcub: ['Rock', 'Roggenrola has an ear in the middle of its body, and its body is as hard as steel.'],
+  gemgrizz: ['Rock', 'Boldore\'s orange crystals glow when it gets ready for battle.'],
+  koiya: ['Water', 'Magikarp is famous for just splashing around... but it grows into the mighty Gyarados!'],
+  aurakoi: ['Water / Flying', 'When Magikarp evolves into Gyarados, it becomes one of the fiercest Pokemon around!'],
+  drifty: ['Water / Poison', 'Tentacool\'s body is mostly water. Its glowing red crystals soak up sunlight.'],
+  bloomjelly: ['Water / Poison', 'Tentacruel has 80 tentacles that it can stretch out to catch food!'],
+  pricklet: ['Grass', 'Cacnea lives in the desert. Once a year it blooms a bright yellow flower.'],
+  blossomspine: ['Grass / Dark', 'Cacturne stands perfectly still all day in the hot desert, and comes out to play at night.'],
+  flitfire: ['Fire / Flying', 'Fletchinder\'s fire pouch gets hotter the faster it flies.'],
+  skyflare: ['Fire / Flying', 'Talonflame dives at amazing speeds, up to 500 kilometres an hour!'],
+  hootleaf: ['Grass / Flying', 'Rowlet can turn its head almost all the way around to look behind it!'],
+  foresthoot: ['Grass / Flying', 'Dartrix is very fussy about its looks. It cleans its feathers whenever it has free time.'],
+  glimmoth: ['Bug / Electric', 'Charjabug stores electricity like a battery. Campers carry one to charge their gadgets!'],
+  lunawing: ['Bug / Electric', 'Vikavolt fires powerful electric beams from its big jaws.'],
+  starwyrm: ['Steel / Psychic', 'Jirachi wakes up only once every 1,000 years, for 7 days, to grant wishes!']
+};
+for (const id in V3_FIX) { SPECIES[id].fact = V3_FIX[id][1]; REAL_TYPES[id] = V3_FIX[id][0]; }
+Object.assign(SPECIES.foresthoot, { evolvesTo: 'decidueye', evoLvl: 34 });   // Rowlet's line is complete now!
+SPECIES.starwyrm.type = 'psychic';   // Jirachi is a Steel / Psychic legend
+const SPECIES_REGION = { cindrel: 'kanto', blazeroar: 'kanto', solarmane: 'kanto', leafawn: 'kanto', thornbuck: 'kanto', elderstag: 'kanto', koiya: 'kanto', aurakoi: 'kanto', drifty: 'kanto', bloomjelly: 'kanto',
+  woolt: 'johto', stormram: 'johto', pricklet: 'hoenn', blossomspine: 'hoenn', starwyrm: 'hoenn', pipple: 'unova', rippler: 'unova', tidecrown: 'unova', zipbee: 'unova', stormbuzz: 'unova',
+  pebblo: 'unova', boulderon: 'unova', cragcub: 'unova', gemgrizz: 'unova', flitfire: 'kalos', skyflare: 'kalos', hootleaf: 'alola', foresthoot: 'alola', glimmoth: 'alola', lunawing: 'alola' };
+for (const id in SPECIES_REGION) SPECIES[id].region = SPECIES_REGION[id];
+
 
 // Learn-set builder: Bonk at 1, the type moves at 1 / 6 / 14, Snack Time at 4, Mega Bonk at 18, plus `extra`.
 function learnset(sp) {
@@ -1033,6 +1392,7 @@ function drawCreaturePart(ctx, sp, x, y, size, o) {
   if (decos.includes('tentacles')) drawTentacles(ctx, A, b, t, ph);
   if (decos.includes('ribbons')) drawRibbons(ctx, A, b, t, ph);
   if (decos.includes('crystals')) drawCrystals(ctx, A, b);
+  if (A.v3) drawV3Back(ctx, A, b, F, topA, t, ph, wag);   // V3 parts (PART 10)
   if (A.ears) drawEars(ctx, A, A.ears, topA, F, wag, t, ph);
   if (A.horns) drawHorns(ctx, A, A.horns, topA, wag, t, ph);
   if (A.feet && A.feet !== 'none') drawFeet(ctx, A, b, ol);
@@ -1078,6 +1438,7 @@ function drawCreaturePart(ctx, sp, x, y, size, o) {
   if (decos.includes('flower')) drawFlower(ctx, topA, A, .9, t, ph);
   if (decos.includes('bigflower')) drawFlower(ctx, topA, A, 1.5, t, ph);
   if (decos.includes('zigzag')) drawZigzag(ctx, A, b);
+  if (A.v3) drawV3Front(ctx, A, b, F, topA, t, ph, wag);
   if (o.style && o.style !== 'none') drawStyle(ctx, o.style, F, topA, hd);
   if (decos.includes('bubbles')) drawBubbles(ctx, A, b, t, ph);
   if (decos.includes('sparkles')) drawSparkles(ctx, A, b, t, ph);
@@ -1615,17 +1976,17 @@ function drawBackground(ctx, themeName, t, W, H) {
   const sg = ctx.createLinearGradient(0, 0, 0, 340); sg.addColorStop(0, T.sky[0]); sg.addColorStop(1, T.sky[1]); ctx.fillStyle = sg; ctx.fillRect(0, 0, W, H);
   // sun / stars
   if (T.sun) { glow(ctx, 790, 96, 150, T.sun, .75); ctx.beginPath(); ctx.arc(790, 96, 46, 0, TAU); const g = ctx.createRadialGradient(780, 86, 4, 790, 96, 46); g.addColorStop(0, '#fffdf0'); g.addColorStop(1, T.sun); ctx.fillStyle = g; ctx.fill(); }
-  if (T.dark) for (const s of D.stars) { const tw = .5 + .5 * Math.sin(t * 2 + s.p); ctx.globalAlpha = (themeName === 'caves' ? .25 : 1) * (.35 + .65 * tw); ctx.fillStyle = '#fff'; sparklePath(ctx, s.x, s.y, s.s * 2.4 * (.6 + tw * .5)); ctx.fill(); } ctx.globalAlpha = 1;
-  if (themeName === 'summit') { // aurora ribbons
+  if (T.dark) for (const s of D.stars) { const tw = .5 + .5 * Math.sin(t * 2 + s.p); ctx.globalAlpha = (baseTheme(themeName) === 'caves' ? .25 : 1) * (.35 + .65 * tw); ctx.fillStyle = '#fff'; sparklePath(ctx, s.x, s.y, s.s * 2.4 * (.6 + tw * .5)); ctx.fill(); } ctx.globalAlpha = 1;
+  if (baseTheme(themeName) === 'summit') { // aurora ribbons
     for (let k = 0; k < 3; k++) { ctx.beginPath(); ctx.moveTo(0, 0); for (let x = 0; x <= W; x += 16) ctx.lineTo(x, 70 + k * 36 + Math.sin(x * .008 + t * .5 + k * 2) * 30 + Math.sin(x * .02 - t * .8) * 8); ctx.lineTo(W, 0); ctx.closePath(); const g = ctx.createLinearGradient(0, 40, 0, 200); const cols = [['rgba(90,255,200,.0)', 'rgba(90,255,200,.34)'], ['rgba(160,120,255,.0)', 'rgba(160,120,255,.3)'], ['rgba(90,200,255,.0)', 'rgba(90,200,255,.28)']][k]; g.addColorStop(0, cols[0]); g.addColorStop(1, cols[1]); ctx.fillStyle = g; ctx.fill(); }
   }
-  if (!T.dark || themeName === 'summit') for (const c of D.clouds) { const x = ((c.x + t * c.v + 100) % 1130) - 100; drawCloud(ctx, x, c.y, c.s, themeName === 'summit' ? .25 : .92); }
+  if (!T.dark || baseTheme(themeName) === 'summit') for (const c of D.clouds) { const x = ((c.x + t * c.v + 100) % 1130) - 100; drawCloud(ctx, x, c.y, c.s, baseTheme(themeName) === 'summit' ? .25 : .92); }
   // far hills
   const farGrad = ctx.createLinearGradient(0, 180, 0, 330); farGrad.addColorStop(0, shade(T.far, .12)); farGrad.addColorStop(1, T.far);
   hillPath(ctx, W, 232, 22, .006, .017, 1.2); ctx.fillStyle = farGrad; ctx.fill();
-  if (themeName === 'canyon') { for (const [x, w, h] of [[120, 120, 90], [430, 160, 120], [760, 110, 80]]) { ctx.beginPath(); ctx.moveTo(x - w, 270); ctx.lineTo(x - w * .78, 270 - h); ctx.lineTo(x + w * .78, 270 - h); ctx.lineTo(x + w, 270); ctx.closePath(); const g = ctx.createLinearGradient(0, 270 - h, 0, 270); g.addColorStop(0, '#f09050'); g.addColorStop(1, '#b8502a'); ctx.fillStyle = g; ctx.fill(); ctx.fillStyle = 'rgba(80,20,10,.18)'; ctx.fillRect(x - w * .78, 270 - h * .5, w * 1.56, 4); ctx.fillRect(x - w * .85, 270 - h * .2, w * 1.7, 4); } }
-  if (themeName === 'summit') { for (const [x, w, h] of [[160, 190, 190], [480, 230, 230], [820, 180, 170]]) { ctx.beginPath(); ctx.moveTo(x - w, 290); ctx.lineTo(x, 290 - h); ctx.lineTo(x + w, 290); ctx.closePath(); const g = ctx.createLinearGradient(0, 290 - h, 0, 290); g.addColorStop(0, '#ffffff'); g.addColorStop(.35, '#d8e4ff'); g.addColorStop(1, '#8a9ae0'); ctx.fillStyle = g; ctx.fill(); } }
-  if (themeName === 'caves') { // stalactites
+  if (baseTheme(themeName) === 'canyon') { for (const [x, w, h] of [[120, 120, 90], [430, 160, 120], [760, 110, 80]]) { ctx.beginPath(); ctx.moveTo(x - w, 270); ctx.lineTo(x - w * .78, 270 - h); ctx.lineTo(x + w * .78, 270 - h); ctx.lineTo(x + w, 270); ctx.closePath(); const g = ctx.createLinearGradient(0, 270 - h, 0, 270); g.addColorStop(0, '#f09050'); g.addColorStop(1, '#b8502a'); ctx.fillStyle = g; ctx.fill(); ctx.fillStyle = 'rgba(80,20,10,.18)'; ctx.fillRect(x - w * .78, 270 - h * .5, w * 1.56, 4); ctx.fillRect(x - w * .85, 270 - h * .2, w * 1.7, 4); } }
+  if (baseTheme(themeName) === 'summit') { for (const [x, w, h] of [[160, 190, 190], [480, 230, 230], [820, 180, 170]]) { ctx.beginPath(); ctx.moveTo(x - w, 290); ctx.lineTo(x, 290 - h); ctx.lineTo(x + w, 290); ctx.closePath(); const g = ctx.createLinearGradient(0, 290 - h, 0, 290); g.addColorStop(0, '#ffffff'); g.addColorStop(.35, '#d8e4ff'); g.addColorStop(1, '#8a9ae0'); ctx.fillStyle = g; ctx.fill(); } }
+  if (baseTheme(themeName) === 'caves') { // stalactites
     for (let i = 0; i < 14; i++) { const x = i * 70 + (i % 2) * 20, h = 70 + (i * 37 % 60); ctx.beginPath(); ctx.moveTo(x - 28, 0); ctx.lineTo(x, h); ctx.lineTo(x + 28, 0); ctx.closePath(); const g = ctx.createLinearGradient(0, 0, 0, h); g.addColorStop(0, '#1d1538'); g.addColorStop(1, '#4a3a86'); ctx.fillStyle = g; ctx.fill(); }
   }
   // trees on far hills
@@ -1652,9 +2013,9 @@ function drawBackground(ctx, themeName, t, W, H) {
     else if (T.deco === 'caves') { ctx.save(); ctx.translate(x, y); ctx.scale(sc, sc); ctx.fillStyle = 'rgba(20,10,50,.35)'; ellipse(ctx, 0, 0, 14 * f.s, 4); ctx.fill(); ctx.restore(); }
     else if (T.deco === 'canyon' || T.deco === 'summit') { ctx.save(); ctx.translate(x, y); ctx.scale(sc * f.s, sc * f.s); ellipse(ctx, 0, 0, 12, 4); ctx.fillStyle = T.deco === 'summit' ? 'rgba(120,140,220,.25)' : 'rgba(110,50,20,.25)'; ctx.fill(); if (f.c > .6) { ellipse(ctx, 0, -5, 7, 6); ctx.fillStyle = T.deco === 'summit' ? '#e6eeff' : '#a8603a'; ctx.fill(); } ctx.restore(); }
   }
-  if (themeName === 'caves') for (const c of D.crystals) { const pulse = .7 + .3 * Math.sin(t * 2 + c.x); const col = ['#7fe3ff', '#ff9ae0', '#b8a0ff'][Math.floor(c.hue * 3)]; ctx.save(); ctx.translate(c.x, c.y); ctx.rotate(c.tilt); glow(ctx, 0, -c.h * .5, c.h * 1.2, col, .35 * pulse);
+  if (baseTheme(themeName) === 'caves') for (const c of D.crystals) { const pulse = .7 + .3 * Math.sin(t * 2 + c.x); const col = ['#7fe3ff', '#ff9ae0', '#b8a0ff'][Math.floor(c.hue * 3)]; ctx.save(); ctx.translate(c.x, c.y); ctx.rotate(c.tilt); glow(ctx, 0, -c.h * .5, c.h * 1.2, col, .35 * pulse);
     ctx.beginPath(); ctx.moveTo(-9, 0); ctx.lineTo(-7, -c.h * .75); ctx.lineTo(0, -c.h); ctx.lineTo(7, -c.h * .75); ctx.lineTo(9, 0); ctx.closePath(); const g = ctx.createLinearGradient(-9, 0, 9, -c.h); g.addColorStop(0, shade(col, -.25)); g.addColorStop(.6, col); g.addColorStop(1, '#fff'); ctx.fillStyle = g; ctx.fill(); ctx.lineWidth = 2; ctx.strokeStyle = shade(col, -.5); ctx.lineJoin = 'round'; ctx.stroke(); ctx.restore(); }
-  if (themeName === 'canyon') { // lava glow streams
+  if (baseTheme(themeName) === 'canyon') { // lava glow streams
     for (let i = 0; i < 3; i++) { const x = 140 + i * 330; ctx.beginPath(); ctx.moveTo(x, 346); ctx.bezierCurveTo(x + 40, 400, x - 30, 460, x + 20, 540); ctx.lineWidth = 10; ctx.lineCap = 'round'; const g = ctx.createLinearGradient(0, 346, 0, 540); g.addColorStop(0, '#ff9a2a'); g.addColorStop(1, '#ff4d1c'); ctx.strokeStyle = g; ctx.globalAlpha = .55 + .15 * Math.sin(t * 2 + i); ctx.stroke(); ctx.globalAlpha = 1; }
   }
   // gentle drifting light motes for a magical feel
@@ -1664,7 +2025,7 @@ function drawBackground(ctx, themeName, t, W, H) {
 function drawPlatform(ctx, x, y, rw, themeName, t) {
   const T = THEMES[themeName] || THEMES.meadow; ctx.save(); ctx.translate(x, y);
   ellipse(ctx, 0, 14, rw * 1.05, rw * .28); ctx.fillStyle = 'rgba(20,10,40,.22)'; ctx.fill();
-  const edge = themeName === 'summit' ? '#9fb2e8' : themeName === 'canyon' ? '#b0602c' : themeName === 'caves' ? '#4a3a86' : '#6a4a2a';
+  const edge = baseTheme(themeName) === 'summit' ? '#9fb2e8' : baseTheme(themeName) === 'canyon' ? '#b0602c' : baseTheme(themeName) === 'caves' ? '#4a3a86' : '#6a4a2a';
   ellipse(ctx, 0, 8, rw, rw * .26); ctx.fillStyle = shade(edge, -.1); ctx.fill();
   ellipse(ctx, 0, 0, rw, rw * .26); const g = ctx.createRadialGradient(-rw * .2, -rw * .1, 4, 0, 0, rw); g.addColorStop(0, shade(T.ground[0], .2)); g.addColorStop(1, T.ground[1]); ctx.fillStyle = g; ctx.fill(); ctx.lineWidth = 3; ctx.strokeStyle = shade(T.ground[1], -.25); ctx.stroke();
   ctx.restore();
@@ -1673,7 +2034,7 @@ function drawPlatform(ctx, x, y, rw, themeName, t) {
 /* ---------- The adventure map ---------- */
 const MAP_PATH_PTS = LOCATIONS.map(l => [l.x, l.y]);
 function mapLocIcon(ctx, loc, x, y, size, col) {
-  const L = loc.id; const g = { home: 'home', meadow: 'leaf', lake: 'wave', hills: 'spark', caves: 'stone', canyon: 'flame', summit: 'star' }[L];
+  const L = loc.slot || loc.id; const g = { home: 'home', meadow: 'leaf', lake: 'wave', hills: 'spark', caves: 'stone', canyon: 'flame', summit: 'star' }[L];
   drawGlyph(ctx, g, x, y, size, col);
 }
 const MAP_COLORS = { home: '#ffb347', meadow: '#3fc15a', lake: '#2e9bff', hills: '#ffc928', caves: '#a07c58', canyon: '#ff7a2f', summit: '#a06bff' };
@@ -1685,10 +2046,10 @@ function treeOk(x, y) {   // keep trees away from the path and from the places
 function drawMap(ctx, t, M) {
   const W = 960, H = 640, r = seeded(7);
   // base: soft sky-to-grass storybook backdrop
-  const bg = ctx.createLinearGradient(0, 0, 0, H); bg.addColorStop(0, '#9fdcff'); bg.addColorStop(.35, '#d6f2d0'); bg.addColorStop(1, '#8fdc7c'); ctx.fillStyle = bg; ctx.fillRect(0, 0, W, H);
+  const bg = ctx.createLinearGradient(0, 0, 0, H); const RP = mapPalette(); bg.addColorStop(0, RP[0]); bg.addColorStop(.35, RP[1]); bg.addColorStop(1, RP[2]);   /* V3: each region has its own colours */ ctx.fillStyle = bg; ctx.fillRect(0, 0, W, H);
   // biome patches
   const tint = { home: '#ffe0a0', meadow: '#8ee27a', lake: '#6fd0ff', hills: '#c7b0ff', caves: '#b8a8d8', canyon: '#ffb070', summit: '#e8eeff' };
-  for (const L of LOCATIONS) { glow(ctx, L.x, L.y + 10, 150, tint[L.id], .85); }
+  for (const L of LOCATIONS) { glow(ctx, L.x, L.y + 10, 150, tint[L.slot || L.id], .85); }
   // lake
   const lk = LOCATIONS[2]; ctx.save(); ctx.translate(lk.x - 10, lk.y + 36); const lg = ctx.createLinearGradient(0, -30, 0, 40); lg.addColorStop(0, '#7fdcff'); lg.addColorStop(1, '#2f8ee8'); ellipse(ctx, 0, 0, 120, 44); ctx.fillStyle = lg; ctx.fill(); ctx.lineWidth = 4; ctx.strokeStyle = '#fff'; ctx.stroke();
   ctx.strokeStyle = 'rgba(255,255,255,.7)'; ctx.lineWidth = 2.4; ctx.lineCap = 'round'; for (let i = 0; i < 5; i++) { const x = -70 + i * 34 + Math.sin(t + i) * 4, y = -12 + (i % 2) * 22; ctx.beginPath(); ctx.moveTo(x, y); ctx.quadraticCurveTo(x + 9, y - 4, x + 18, y); ctx.stroke(); } ctx.restore();
@@ -1703,6 +2064,7 @@ function drawMap(ctx, t, M) {
   // trees near home and meadow
   const treeSpots = [[40, 360], [70, 540], [190, 520], [220, 420], [330, 250], [190, 270], [300, 400], [455, 560], [350, 560], [560, 410], [610, 210], [740, 240], [770, 560], [900, 460], [740, 380], [60, 250]];
   for (const [x, y] of treeSpots) if (treeOk(x, y)) drawTree(ctx, x, y, .5 + ((x * 7 + y) % 5) * .04, ((x + y) % 7) / 7, t);
+  drawRegionExtras(ctx, t);   // V3: the region landmark
   // the path
   const pts = MAP_PATH_PTS; ctx.lineCap = 'round'; ctx.lineJoin = 'round';
   const trace = () => { ctx.beginPath(); ctx.moveTo(pts[0][0], pts[0][1]); for (let i = 1; i < pts.length; i++) { const [x0, y0] = pts[i - 1], [x1, y1] = pts[i], mx = (x0 + x1) / 2; ctx.bezierCurveTo(mx, y0, mx, y1, x1, y1); } };
@@ -1716,7 +2078,7 @@ function drawMap(ctx, t, M) {
   // location markers
   const S = M.save;
   LOCATIONS.forEach((L, i) => {
-    const unlocked = i <= M.unlockedIdx, cur = i === M.curIdx, hover = M.hover === i, col = MAP_COLORS[L.id];
+    const unlocked = i <= M.unlockedIdx, cur = i === M.curIdx, hover = M.hover === i, col = MAP_COLORS[L.slot || L.id];
     const pulse = 1 + .05 * Math.sin(t * 3 + i), sc = (hover ? 1.12 : 1) * (cur ? pulse : 1);
     ctx.save(); ctx.translate(L.x, L.y); ctx.scale(sc, sc);
     if (unlocked && !cur) glow(ctx, 0, 0, 56, col, .5 + .2 * Math.sin(t * 3 + i));
@@ -1736,6 +2098,7 @@ function drawMap(ctx, t, M) {
   });
   // hero token
   const hp = M.heroPos; drawHero(ctx, hp.x, hp.y - Math.abs(Math.sin(t * 9)) * 3 * M.heroWalk, 64, { t, shirt: S.hero.shirt, hat: S.equip.hat, walk: M.heroWalk, flip: M.heroFlip });
+  drawRegionBanner(ctx, t);
 }
 
 
@@ -2146,7 +2509,7 @@ async function fxMove(type, a, d) {
   });
 }
 function impactFx(type, d) {
-  const T = TYPES[type], shapes = { flame: ['flame', 'spark'], wave: ['drop', 'bubble'], leaf: ['leaf'], spark: ['bolt', 'spark'], stone: ['rock'], normal: ['star', 'spark'] }[type];
+  const T = TYPES[type], shapes = { flame: ['flame', 'spark'], wave: ['drop', 'bubble'], leaf: ['leaf'], spark: ['bolt', 'spark'], stone: ['rock'], normal: ['star', 'spark'], fight: ['star', 'rock'], psychic: ['bubble', 'star'], ghost: ['dot', 'star'], dark: ['dot', 'rock'], dragon: ['flame', 'star'], fairy: ['star', 'spark'] }[type] || ['star'];
   scenePar.burst(d.x, d.y, 26, { col: [T.color, shade(T.color, .4), '#ffffff'], shape: shapes, min: 90, max: 340, lmin: .45, lmax: .9, smin: 9, smax: 17, g: type === 'stone' ? 600 : 160, drag: 1.4 });
   scenePar.add({ x: d.x, y: d.y, life: .4, size: 70, col: T.color, shape: 'ring', shrink: false, grow: 1.1 });
   scenePar.add({ x: d.x, y: d.y, life: .22, size: 90, col: '#ffffff', shape: 'dot', shrink: true });
@@ -2515,10 +2878,10 @@ async function travelTo(target) {
 }
 function showLocPanel() {
   const L = LOCATIONS[M.curIdx], p = $('locPanel'); let acts = '', extra = '';
-  if (L.id === 'home') acts = `<button class="btn pink" id="aShop">Shop</button><button class="btn blue" id="aDress">Dress up</button><button class="btn green" id="aRest">Rest</button>`;
+  if ((L.slot || L.id) === 'home') acts = `<button class="btn pink" id="aShop">Shop</button><button class="btn blue" id="aDress">Dress up</button><button class="btn green" id="aRest">Rest</button>`;
   else {
     const T = TRAINERS[L.gym], have = !!S.badges[L.gym] || (L.gym === 'aurora' && S.champion), ready = gymReady(L) || L.gym === 'aurora', w = S.wins[L.id] || 0, need = CONFIG.WILD_WINS_FOR_GYM;
-    const gymBtn = ready ? `<button class="btn purple ${have ? '' : 'pulse'}" id="aGym">${have ? 'Rematch' : (L.gym === 'aurora' ? 'Champion!' : 'Gym!')}</button>`
+    const gymBtn = ready ? `<button class="btn purple ${have ? '' : 'pulse'}" id="aGym">${have ? 'Rematch' : (L.gym === 'aurora' || T.champ ? 'Champion!' : 'Gym!')}</button>`
       : `<div style="text-align:center"><button class="btn purple" disabled>${svgGlyph('lock', 22, '#fff')} Gym</button><div class="gymlock">${gymLockText(L)}</div></div>`;
     acts = `<button class="btn green big pulse" id="aExplore">Explore!</button>${gymBtn}<div class="col2">${towerBtn(L)}${trainerBtn(L)}<button class="btn blue small" id="aRest">Rest</button></div>`;
     extra = `<div style="margin-top:4px;display:flex;gap:6px;align-items:center;font-size:14px;font-weight:600;color:#5a5575">${typeChip(T.type === 'normal' ? 'normal' : T.type)} ${T.title}${have ? ' &nbsp;<span style="color:#1fae3c">✔ Won</span>' : ''} &nbsp;•&nbsp; Wild pals: Lv ${L.lv[0]}-${L.lv[1]}</div>`;
@@ -2526,7 +2889,7 @@ function showLocPanel() {
   p.innerHTML = `<div class="info"><h3>${L.name}</h3><p>${L.blurb}</p>${extra}</div><div class="acts">${acts}</div>`; p.classList.remove('away');
   const on = (id, f) => { const b = $(id); if (b) b.onclick = () => { Sound.play('click'); f(); }; };
   on('aExplore', explore); on('aTrainers', () => openTrainers(L)); on('aTower', openTower); on('aGym', () => challengeGym(L)); on('aRest', restTeam); on('aShop', () => openShop('items')); on('aDress', () => openShop('hats'));
-  if (L.id !== 'home' && !S.tut.explore) setTimeout(() => mapHints(), 100);
+  if ((L.slot || L.id) !== 'home' && !S.tut.explore) setTimeout(() => mapHints(), 100);
 }
 function refreshHud() {
   $('hudName').textContent = S.name; $('hudCoins').innerHTML = coinIcon(24) + `<span>${S.coins}</span>`;
@@ -2553,9 +2916,9 @@ async function explore() {
   if (r < CONFIG.CHEST_CHANCE) { await chestEvent(); G.busy = false; showLocPanel(); refreshHud(); return; }
   if (r < CONFIG.CHEST_CHANCE + CONFIG.BERRY_CHANCE) { await berryEvent(); G.busy = false; showLocPanel(); refreshHud(); return; }
   // wild battle
-  const pool = L.wild.filter(([id]) => id !== 'starwyrm' || S.champion); let tot = pool.reduce((a, b) => a + b[1], 0), x = Math.random() * tot, root = pool[0][0];
+  const pool = L.wild.filter(([id]) => legendOk(id));   /* V3: legends appear after you beat this region's Champion */ let tot = pool.reduce((a, b) => a + b[1], 0), x = Math.random() * tot, root = pool[0][0];
   for (const [id, w] of pool) { x -= w; if (x <= 0) { root = id; break; } }
-  let lvl = randInt(L.lv[0], L.lv[1]); if (root === 'starwyrm') lvl = 25; const sp = formForLevel(root, lvl);
+  let lvl = randInt(L.lv[0], L.lv[1]); if (SPECIES[root].legendary) lvl = LEGEND_LV[root] || L.lv[1] + 3; const sp = formForLevel(root, lvl);
   await fadeOut(); const res = await runBattle({ kind: 'wild', foes: [{ sp, lvl }], loc: L }); await afterBattle(res, L);
 }
 async function afterBattle(res, L, trainerId) {
@@ -2679,7 +3042,7 @@ function whereFound(spId) {
   if (root !== spId) return `Evolve ${SPECIES[(Object.values(SPECIES).find(s => s.evolvesTo === spId) || {}).id || root].name}!`; return locs.length ? 'Found in: ' + locs.join(', ') : 'A secret pal...';
 }
 function palDetailHtml(p) {
-  const sp = SPECIES[p.sp], st = palStats(p), onTeam = S.team.includes(p.uid), evo = sp.evolvesTo ? `Evolves into <b>${SPECIES[sp.evolvesTo].name}</b> at level ${sp.evoLvl}!` : (sp.legendary ? 'A legendary pal!' : 'Fully evolved!');
+  const sp = SPECIES[p.sp], st = palStats(p), onTeam = S.team.includes(p.uid), evo = sp.branch ? 'At level ' + sp.evoLvl + ' it evolves, and YOU pick its form!' : sp.evolvesTo ? `Evolves into <b>${SPECIES[sp.evolvesTo].name}</b> at level ${sp.evoLvl}!` : (sp.legendary ? 'A legendary pal!' : 'Fully evolved!');
   const swapBtns = onTeam ? (S.team.length > 1 ? `<button class="btn small gray" data-rest="${p.uid}">Rest (leave team)</button>` : '')
     : (S.team.length < CONFIG.TEAM_SIZE ? `<button class="btn small green" data-add="${p.uid}">Add to team</button>` : `<div style="font-size:13px;font-weight:600">Swap with:</div><div style="display:flex;gap:4px;flex-wrap:wrap;justify-content:center">${teamPals().map(t => `<button class="btn tiny blue" data-swap="${p.uid}" data-for="${t.uid}">${SPECIES[t.sp].name}</button>`).join('')}</div>`);
   return `<canvas data-sp="${p.sp}" data-w="200" data-h="150" style="width:200px;height:150px" data-live="1" data-fit=".9" data-style="${S.equip.style}"></canvas><h4>${sp.name}</h4>
@@ -3087,7 +3450,7 @@ function trainerBtn(L) {
   const need = !S.badges[L.gym] && n < CONFIG.TRAINERS_FOR_GYM && (S.wins[L.id] || 0) >= CONFIG.WILD_WINS_FOR_GYM;
   return `<button class="btn orange small ${need ? 'pulse' : ''}" id="aTrainers">Trainers ${n}/${all.length}</button>`;
 }
-function towerBtn(L) { return L.id === 'summit' && S.champion ? `<button class="btn purple small pulse" id="aTower">Star Tower</button>` : ''; }
+function towerBtn(L) { return (L.slot || L.id) === 'summit' && S.champion ? `<button class="btn purple small pulse" id="aTower">Star Tower</button>` : ''; }
 async function openTrainers(L) {
   if (G.busy) return;
   const cards = trainersIn(L).map(([id]) => { const T = TRAINERS[id], done = !!S.v2.tr[id], lv = T.team.map(t => t[1]);
@@ -3167,14 +3530,14 @@ const TOWER_LOOKS = [{ hair: '#3a2a20', skin: '#c8906a', shirt: '#ff5a6a', hat: 
 const TOWER_TYPES = ['leaf', 'wave', 'flame', 'spark', 'stone'];
 const finalForms = t => Object.values(SPECIES).filter(s => s.type === t && !s.evolvesTo && !s.legendary);
 function towerSpec(f) {   // what is waiting on floor f? (always the same, so you can learn from it)
-  const boss = f % 5 === 0, lvl = clamp(Math.round(23 + f * .6), 23, 33);
+  const boss = f % 5 === 0, lvl = clamp(Math.round(23 + f * .9), 23, 88);
   if (boss) {
-    const G0 = TRAINERS[GYM_ORDER[(f / 5 - 1) % GYM_ORDER.length]];
+    const G0 = TRAINERS[TOWER_BOSSES[(f / 5 - 1) % TOWER_BOSSES.length]];
     return { boss, lvl, name: 'Tower ' + G0.name.replace(/^(Leader|Champion) /, ''), look: G0, type: G0.type, heals: 2, smart: 1, trick: G0.trick,
       team: G0.team.map(([sp], i) => { const l = lvl + 1 + (i === G0.team.length - 1 ? 1 : 0); return { sp: formForLevel(familyRoot(sp), l), lvl: l }; }) };
   }
-  const t = TOWER_TYPES[(f * 2 + 1) % 5], n = f < 4 ? 2 : 3, team = [];
-  for (let i = 0; i < n; i++) { const t2 = i === 2 ? TOWER_TYPES[(f * 3) % 5] : t, pl = finalForms(t2); team.push({ sp: pl[(f + i) % pl.length].id, lvl: lvl + (i === n - 1 ? 1 : 0) }); }
+  const t = TOWER_TYPES[(f * 2 + 1) % TOWER_TYPES.length], n = f < 4 ? 2 : 3, team = [];
+  for (let i = 0; i < n; i++) { const t2 = i === 2 ? TOWER_TYPES[(f * 3) % TOWER_TYPES.length] : t, pl = finalForms(t2); team.push({ sp: pl[(f + i) % pl.length].id, lvl: lvl + (i === n - 1 ? 1 : 0) }); }
   return { boss, lvl, name: TOWER_NAMES[f % TOWER_NAMES.length], look: TOWER_LOOKS[f % TOWER_LOOKS.length], type: t, heals: f >= 6 ? 1 : 0, smart: .85, team };
 }
 const towerItem = f => f % 5 === 0 ? ['candy', 1] : f % 5 === 3 ? ['sparkle', 1] : f % 5 === 1 ? ['clearberry', 2] : f % 5 === 2 ? ['powersnack', 1] : ['bigberry', 2];
@@ -3224,6 +3587,485 @@ ACHIEVEMENTS.push(
   { id: 'tower_10',  name: 'Tower Hero',      desc: 'Clear Star Tower floor 10',            goal: s => s.v2.tower.best,  need: 10, reward: 400 },
   { id: 'tower_25',  name: 'Tower Legend',    desc: 'Clear Star Tower floor 25',            goal: s => s.v2.tower.best,  need: 25, reward: 1000 }
 );
+
+
+/* ==========================================================================
+   PART 10  -  V3: REGIONS, 100 POKEMON & THE MASTER LEAGUE
+     10a  new type symbols + art parts for the new Pokemon
+     10b  the 8 new regions (places, wild Pokemon, Gym Leaders, Champions, trainers)
+     10c  switching regions (the live map just swaps its places) + saving
+     10d  smarter goals, Eevee's evolution choice, Pokedex extras
+     10e  map pictures: region colours, landmarks and the World Map
+     10f  Master League, bigger Star Tower, new trophies
+   ========================================================================== */
+
+// ----- 10a. type symbols and extra art parts -----
+Object.assign(GLYPH, V3_GLYPHS);
+TOWER_TYPES.push('fight', 'psychic', 'ghost', 'dark', 'dragon', 'fairy');
+
+// Parts drawn BEHIND the body (tails, wings, capes, auras...)
+function drawV3Back(ctx, A, b, F, top, t, ph, wag) {
+  const P = A.v3, ol = shade(A.c2, -.45), bx = b.x || 0;
+  if (P.includes('aura')) glow(ctx, bx, b.y - b.h * .4, Math.max(b.w, b.h) * 2.4, A.acc2, .32 + .14 * Math.sin(t * 2 + ph));
+  if (P.includes('wisp')) {   // ghostly purple mist
+    for (let i = 0; i < 7; i++) { const a = i / 7 * TAU + t * .7 + ph, r = Math.max(b.w, b.h) * (1.05 + .12 * Math.sin(t * 2 + i)); ctx.globalAlpha = .28; ellipse(ctx, bx + Math.cos(a) * r * .9, b.y + Math.sin(a) * r * .75, b.w * .42, b.h * .36); ctx.fillStyle = A.acc2; ctx.fill(); }
+    ctx.globalAlpha = 1;
+  }
+  if (P.includes('serpent')) {   // a long dragon body curling behind
+    const sw = b.w * .62, path = () => { ctx.beginPath(); ctx.moveTo(bx + b.w * .2, b.y + b.h * .5); ctx.bezierCurveTo(bx + b.w * 2.3, b.y + b.h * 1.2 + wag * 4, bx + b.w * 2.6, b.y - b.h * 1.3, bx + b.w * 1.5 + wag * 6, b.y - b.h * 2.1); };
+    ctx.save(); ctx.lineCap = 'round'; path(); ctx.lineWidth = sw + 5; ctx.strokeStyle = ol; ctx.stroke(); path(); ctx.lineWidth = sw; ctx.strokeStyle = A.c; ctx.stroke();
+    path(); ctx.lineWidth = sw * .3; ctx.strokeStyle = alphac(A.belly, .85); ctx.stroke(); ctx.restore();
+    ellipse(ctx, bx + b.w * 1.5 + wag * 6, b.y - b.h * 2.1, 6, 6); paintGloss(ctx, A.acc, bx + b.w * 1.5, b.y - b.h * 2.1, 6, 2, ol);
+  }
+  if (P.includes('drakewings')) {   // big dragon wings
+    for (const s of [-1, 1]) { const fl = Math.sin(t * 3 + ph) * 6; ctx.beginPath(); ctx.moveTo(bx + s * b.w * .3, b.y - b.h * .6);
+      ctx.quadraticCurveTo(bx + s * b.w * 1.4, b.y - b.h * 2.2 + fl, bx + s * b.w * 2.3, b.y - b.h * 1.6 + fl);
+      ctx.quadraticCurveTo(bx + s * b.w * 1.9, b.y - b.h * 1.1 + fl, bx + s * b.w * 1.95, b.y - b.h * .6 + fl * .5);
+      ctx.quadraticCurveTo(bx + s * b.w * 1.4, b.y - b.h * .7, bx + s * b.w * 1.3, b.y - b.h * .1);
+      ctx.closePath(); paintGloss(ctx, A.acc, bx + s * b.w * 1.4, b.y - b.h * 1.2, b.w * 1.2, 2.4, ol); }
+  }
+  if (P.includes('cape')) {   // flowing cape / gown / mane
+    const sw = Math.sin(t * 2 + ph) * 3; ctx.beginPath(); ctx.moveTo(bx - b.w * .8, b.y - b.h * .7);
+    ctx.quadraticCurveTo(bx - b.w * 1.7, b.y + b.h * .4, bx - b.w * 1.3 + sw, b.y + b.h * 1.02); ctx.lineTo(bx + b.w * 1.3 + sw, b.y + b.h * 1.02);
+    ctx.quadraticCurveTo(bx + b.w * 1.7, b.y + b.h * .4, bx + b.w * .8, b.y - b.h * .7); ctx.closePath(); paintGloss(ctx, A.acc2, bx, b.y, b.w * 1.4, 2.4, ol);
+  }
+  if (P.includes('cannons')) for (const s of [-1, 1]) { ctx.save(); ctx.translate(bx + s * b.w * .62, b.y - b.h * .7); ctx.rotate(s * .45); roundRect(ctx, -6, -24, 12, 26, 4); paintGloss(ctx, '#b8bcc8', 0, -12, 14, 2.2, '#4a4e5e'); ellipse(ctx, 0, -24, 6, 3); ctx.fillStyle = '#3a3e4e'; ctx.fill(); ctx.restore(); }
+  if (P.includes('spikes')) { const n = 4; for (let i = 0; i < n; i++) { const x = bx - b.w * .55 + i * b.w * .37, y = b.y - b.h * (.82 - Math.abs(i - 1.5) * .05), h = 9 + (i % 2) * 4;
+      ctx.beginPath(); ctx.moveTo(x - 6, y + 4); ctx.lineTo(x + 2, y - h); ctx.lineTo(x + 7, y + 4); ctx.closePath(); paintGloss(ctx, A.acc, x, y - 3, 8, 2, ol); } }
+  if (P.includes('bigfins')) for (const s of [-1, 1]) { ctx.beginPath(); ctx.moveTo(bx + s * b.w * .7, b.y - b.h * .35); ctx.lineTo(bx + s * b.w * 1.75, b.y + b.h * .05 + wag * s * 2); ctx.lineTo(bx + s * b.w * .85, b.y + b.h * .45); ctx.closePath(); paintGloss(ctx, A.c2, bx + s * b.w * 1.1, b.y, b.w * .7, 2.2, ol); }
+  if (P.includes('ruff')) for (let i = -3; i <= 3; i++) { const x = (F.cx || 0) + i * F.w * .27, y = F.cy + F.h * .86 - Math.abs(i) * 2.5; ellipse(ctx, x, y, F.w * .25, F.w * .22); paintGloss(ctx, A.acc, x, y, F.w * .25, 1.8, ol); }
+  if (P.includes('puff')) { const s = A.puffS || 1; ctx.save(); ctx.translate(bx + b.w * .85, b.y + b.h * .2); ctx.rotate(-.75 + wag * .12); ellipse(ctx, 0, -16 * s, 12 * s, 21 * s); paintGloss(ctx, A.tailc || A.c2, 0, -16 * s, 18 * s, 2.3, ol);
+    ctx.save(); ellipse(ctx, 0, -16 * s, 12 * s, 21 * s); ctx.clip(); ellipse(ctx, 0, -34 * s, 13 * s, 9 * s); ctx.fillStyle = A.acc2; ctx.fill(); ctx.restore(); ctx.restore(); }
+  if (P.includes('bolttail')) { const s = A.boltS || 1; ctx.save(); ctx.translate(bx + b.w * .7, b.y + b.h * .35); ctx.rotate(-.15 + wag * .08); ctx.beginPath();
+    ctx.moveTo(0, 0); ctx.lineTo(9 * s, -7 * s); ctx.lineTo(4 * s, -13 * s); ctx.lineTo(19 * s, -25 * s); ctx.lineTo(12 * s, -31 * s); ctx.lineTo(32 * s, -52 * s); ctx.lineTo(4 * s, -36 * s); ctx.lineTo(11 * s, -29 * s); ctx.lineTo(-4 * s, -17 * s); ctx.lineTo(1 * s, -11 * s); ctx.lineTo(-6 * s, -4 * s); ctx.closePath();
+    paintGloss(ctx, A.tailc || A.c, 12 * s, -24 * s, 30 * s, 2.3, ol); ctx.restore(); }
+  if (P.includes('longears')) { const E = A.earS || 24; for (const s of [-1, 1]) { ctx.save(); ctx.translate(top.x + s * top.w * .42, top.y + 7); ctx.rotate(s * (.28 + Math.sin(t * 2.2 + ph + s) * .04));
+      ellipse(ctx, 0, -E * .85, E * .27, E * .95); paintGloss(ctx, A.headc || A.c, 0, -E * .85, E * .5, 2.3, ol);
+      ctx.save(); ellipse(ctx, 0, -E * .85, E * .27, E * .95); ctx.clip(); ellipse(ctx, 0, -E * 1.75, E * .4, E * .38); ctx.fillStyle = A.acc2; ctx.fill(); ctx.restore(); ctx.restore(); } }
+  if (P.includes('dreepyhorns')) for (const s of [-1, 1]) { ctx.beginPath(); ctx.moveTo(top.x + s * top.w * .2, top.y + 9); ctx.quadraticCurveTo(top.x + s * top.w * 1.5, top.y - 10, top.x + s * top.w * 2.3, top.y + 2 + wag * 2);
+    ctx.quadraticCurveTo(top.x + s * top.w * 1.4, top.y + 8, top.x + s * top.w * .5, top.y + 18); ctx.closePath(); paintGloss(ctx, A.c2, top.x + s * top.w, top.y + 4, 14, 2.2, ol); }
+}
+// Parts drawn IN FRONT (cheeks, gems, tusks, scarf, hammer...)
+function drawV3Front(ctx, A, b, F, top, t, ph, wag) {
+  const P = A.v3, ol = shade(A.c2, -.45), bx = b.x || 0;
+  if (P.includes('cheeks')) for (const s of [-1, 1]) { ellipse(ctx, F.cx + s * F.w * .64, F.cy + F.h * .28, F.w * .17, F.w * .15); paintGloss(ctx, A.acc, F.cx + s * F.w * .64, F.cy + F.h * .28, F.w * .17, 1.6, shade(A.acc, -.4)); }
+  if (P.includes('gem')) { const gx = F.cx, gy = F.cy - F.h * .6, r = F.w * .15; glow(ctx, gx, gy, r * 3, A.acc, .3 + .2 * Math.sin(t * 3 + ph)); ctx.beginPath(); ctx.moveTo(gx, gy - r); ctx.lineTo(gx + r * .8, gy); ctx.lineTo(gx, gy + r); ctx.lineTo(gx - r * .8, gy); ctx.closePath(); paintGloss(ctx, A.acc, gx, gy, r, 1.6, shade(A.acc, -.4)); }
+  if (P.includes('rings')) { const glowA = .55 + .45 * Math.sin(t * 2 + ph); ctx.save(); ctx.lineWidth = 3.4; ctx.strokeStyle = A.acc; ctx.globalAlpha = .6 + .4 * glowA;
+    ctx.beginPath(); ctx.arc(F.cx, F.cy - F.h * .55, F.w * .17, 0, TAU); ctx.stroke(); for (const s of [-1, 1]) { ctx.beginPath(); ctx.ellipse(bx + s * b.w * .55, b.y - b.h * .05, b.w * .16, b.h * .2, 0, 0, TAU); ctx.stroke(); } ctx.restore(); }
+  if (P.includes('chestspike')) { ctx.beginPath(); ctx.moveTo(bx - 5, b.y - b.h * .35); ctx.lineTo(bx, b.y - b.h * .7); ctx.lineTo(bx + 5, b.y - b.h * .35); ctx.closePath(); paintGloss(ctx, '#f4f4fa', bx, b.y - b.h * .5, 6, 1.6, '#8a8aa0'); }
+  if (P.includes('tongue')) { ctx.save(); ctx.lineCap = 'round'; ctx.lineWidth = 6; ctx.strokeStyle = A.acc; ctx.beginPath(); ctx.ellipse(F.cx, F.cy + F.h * .9, F.w * .85, F.h * .22, 0, 0, Math.PI); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(F.cx + F.w * .7, F.cy + F.h * 1.0); ctx.quadraticCurveTo(F.cx + F.w * 1.4, F.cy + F.h * 1.4 + wag * 4, F.cx + F.w * 1.7, F.cy + F.h * 2.0 + wag * 6); ctx.stroke(); ctx.restore(); }
+  if (P.includes('tusks')) for (const s of [-1, 1]) { ctx.beginPath(); ctx.moveTo(F.cx + s * F.w * .62, F.cy + F.h * .38); ctx.quadraticCurveTo(F.cx + s * F.w * 1.25, F.cy + F.h * .15, F.cx + s * F.w * 1.08, F.cy - F.h * .6);
+    ctx.quadraticCurveTo(F.cx + s * F.w * .98, F.cy - F.h * .05, F.cx + s * F.w * .7, F.cy + F.h * .05); ctx.closePath(); paintGloss(ctx, A.acc2, F.cx + s * F.w, F.cy, F.w * .3, 1.8, ol); }
+  if (P.includes('bowhead')) { const x = F.cx + F.w * .55, y = F.cy - F.h * .75; for (const s of [-1, 1]) { ellipse(ctx, x + s * 8, y, 8, 5.5, s * .4); paintGloss(ctx, A.acc, x + s * 8, y, 8, 1.6, shade(A.acc, -.4)); } ellipse(ctx, x, y, 4, 4); paintGloss(ctx, A.acc2, x, y, 4, 1.4, shade(A.acc2, -.4)); }
+  if (P.includes('ragcloth')) { ctx.beginPath(); const y0 = b.y + b.h * .72; ctx.moveTo(bx - b.w * .98, y0); for (let i = 0; i <= 8; i++) ctx.lineTo(bx - b.w * .98 + i * b.w * .245, y0 + (i % 2 ? 9 : 0) + Math.sin(t * 3 + i + ph) * 1.5); ctx.lineTo(bx + b.w, b.y + b.h); ctx.lineTo(bx - b.w, b.y + b.h); ctx.closePath(); ctx.fillStyle = A.acc; ctx.fill();
+    ctx.save(); ctx.strokeStyle = '#1a1a1a'; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(F.cx - F.w * .45, F.cy + F.h * .55); for (let i = 1; i <= 6; i++) ctx.lineTo(F.cx - F.w * .45 + i * F.w * .15, F.cy + F.h * (i % 2 ? .65 : .55)); ctx.stroke(); ctx.restore(); }
+  if (P.includes('hammer')) { const s = A.hammerS || 1, sw = Math.sin(t * 2.4 + ph) * .08; ctx.save(); ctx.translate(bx + b.w * .9, b.y + b.h * .2); ctx.rotate(.35 + sw);
+    ctx.lineWidth = 4 * s; ctx.lineCap = 'round'; ctx.strokeStyle = '#6a5040'; ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(0, -42 * s); ctx.stroke();
+    roundRect(ctx, -17 * s, -60 * s, 34 * s, 22 * s, 6 * s); paintGloss(ctx, A.acc, 0, -49 * s, 22 * s, 2.2, '#3a3e4e'); ellipse(ctx, -17 * s, -49 * s, 5 * s, 11 * s); ctx.fillStyle = '#ff8ac8'; ctx.fill(); ctx.restore(); }
+}
+
+// ----- 10b. the regions -----
+// Each new region has the same 7 kinds of places as Kanto (town, meadow, lake, hills, caves, canyon, summit).
+// 5 Gym Leaders guard the meadow..canyon, and the region's Champion waits on the summit.
+// base = the level of the first wild Pokemon. Every region is 6 levels tougher than the one before.
+const LOOK = (hair, skin, shirt, hat) => ({ hair, skin, shirt, hat });
+const REGION_LAYOUTS = {
+  a: [[110, 408], [260, 318], [410, 412], [555, 288], [690, 404], [815, 306], [860, 150]],
+  b: [[120, 340], [265, 425], [415, 330], [560, 425], [700, 320], [830, 415], [850, 205]],
+  c: [[110, 425], [245, 335], [385, 425], [520, 310], [660, 415], [800, 305], [650, 175]]
+};
+const REGIONS = [
+  { id: 'kanto', name: 'Kanto', pal: ['#9fdcff', '#d6f2d0', '#8fdc7c'], tint: '#5ac85a', mark: null, wx: 70, wy: 255 },
+  { id: 'johto', name: 'Johto', base: 24, layout: 'b', pal: ['#ffd9a8', '#fbe8c4', '#e8b874'], tint: '#ff9a40', mark: 'pagoda', at: [420, 215], wx: 155, wy: 115,
+    places: [['New Bark Town', 'Where the winds of a new beginning blow. Shop and rest here.'], ['Ilex Forest', 'A deep, shady forest with a tiny shrine.'], ['Lake of Rage', 'A huge lake where a red Gyarados was once seen!'],
+      ['Ecruteak Hills', 'Old towers and autumn leaves.'], ['Mt. Mortar', 'A twisty mountain cave full of echoes.'], ['Cianwood Cliffs', 'Warm rocky cliffs above the sea.'], ['Mt. Silver', 'The tallest mountain in Johto. Lance the Champion waits here!']],
+    wild: [[['chikorita', 3], ['woolt', 3], ['pikachu', 2], ['hootleaf', 1]], [['totodile', 3], ['koiya', 3], ['drifty', 2], ['squirtle', 1]], [['cyndaquil', 3], ['woolt', 2], ['eevee', 2], ['flitfire', 1]],
+      [['gastly', 3], ['cragcub', 3], ['pebblo', 2]], [['cyndaquil', 2], ['dratini', 2], ['flitfire', 2], ['gastly', 1]], [['dratini', 2], ['eevee', 2], ['gastly', 2], ['totodile', 1], ['lugia', 0.4]]],
+    gyms: [['j_falkner', 'Leader Falkner', 'normal', 'Zephyr Badge', LOOK('#2a3a6a', '#f2c9a0', '#4a7ae0', 'none')], ['j_morty', 'Leader Morty', 'ghost', 'Fog Badge', LOOK('#e8d070', '#f6d0ae', '#6a4aa8', 'beanie')],
+      ['j_chuck', 'Leader Chuck', 'fight', 'Storm Badge', LOOK('#2a2a2a', '#c8906a', '#f4f4f4', 'bandana')], ['j_jasmine', 'Leader Jasmine', 'stone', 'Mineral Badge', LOOK('#6a4a2a', '#f6d0ae', '#ffffff', 'flower')],
+      ['j_clair', 'Leader Clair', 'dragon', 'Rising Badge', LOOK('#2a4ab0', '#f2c9a0', '#2a3a7a', 'none')]],
+    champ: ['j_lance', 'Champion Lance', 'dragon', 'Johto Crown', LOOK('#d83a1a', '#f2c9a0', '#2a2a3a', 'none'), ['dragonite', 'aurakoi', 'dragonair', 'typhlosion', 'gengar']] },
+  { id: 'hoenn', name: 'Hoenn', base: 30, layout: 'c', pal: ['#8fe8ff', '#d4f8e8', '#6ad0a0'], tint: '#20c0a0', mark: 'volcano', at: [455, 215], wx: 240, wy: 255,
+    places: [['Littleroot Town', 'A small town with a big Pokemon lab.'], ['Petalburg Woods', 'Bright green woods full of buzzing Bug Pokemon.'], ['Lilycove Bay', 'Sparkling blue water and sandy beaches.'],
+      ['Fortree Treetops', 'A town built high up in the trees!'], ['Granite Cave', 'A dark cave with glittering walls.'], ['Mt. Chimney', 'A smoky volcano with warm ash.'], ['Sky Pillar', 'An ancient tower above the sea. Steven the Champion waits!']],
+    wild: [[['treecko', 3], ['torchic', 3], ['ralts', 2], ['pricklet', 1]], [['mudkip', 3], ['koiya', 2], ['drifty', 2], ['pipple', 1]], [['ralts', 2], ['zipbee', 2], ['torchic', 2], ['treecko', 1]],
+      [['pebblo', 2], ['cragcub', 2], ['gastly', 2], ['ralts', 1]], [['torchic', 3], ['pricklet', 3], ['flitfire', 1]], [['mudkip', 2], ['ralts', 2], ['dratini', 1], ['rayquaza', 0.4]]],
+    gyms: [['h_roxanne', 'Leader Roxanne', 'stone', 'Stone Badge', LOOK('#3a2a20', '#f6d0ae', '#2a6a4a', 'none')], ['h_brawly', 'Leader Brawly', 'fight', 'Knuckle Badge', LOOK('#2a3a8a', '#c8906a', '#3a8ae0', 'bandana')],
+      ['h_wattson', 'Leader Wattson', 'spark', 'Dynamo Badge', LOOK('#f4f4f4', '#f2c9a0', '#ffc928', 'goggles')], ['h_flannery', 'Leader Flannery', 'flame', 'Heat Badge', LOOK('#d83a1a', '#f2c9a0', '#ff7a2f', 'none')],
+      ['h_juan', 'Leader Juan', 'wave', 'Rain Badge', LOOK('#3a3a8a', '#e8b890', '#2e9bff', 'crown')]],
+    champ: ['h_steven', 'Champion Steven', 'stone', 'Hoenn Crown', LOOK('#9aa8c0', '#f2c9a0', '#3a3a5a', 'none'), ['gemgrizz', 'boulderon', 'swampert', 'gardevoir', 'skyflare']] },
+  { id: 'sinnoh', name: 'Sinnoh', base: 36, layout: 'a', pal: ['#c8e4ff', '#eef6ff', '#b8d8e8'], tint: '#8ab0ff', mark: 'pillars', at: [430, 190], wx: 325, wy: 115,
+    places: [['Twinleaf Town', 'A quiet town by a frozen lake.'], ['Eterna Forest', 'An old, misty forest.'], ['Lake Verity', 'A calm lake where a legend sleeps.'],
+      ['Solaceon Fields', 'Flowery fields and friendly farms.'], ['Oreburgh Mine', 'A busy coal mine with tough rock Pokemon.'], ['Stark Mountain', 'A rumbling, red-hot mountain.'], ['Spear Pillar', 'Ruins on the very top of Mt. Coronet. Cynthia waits here!']],
+    wild: [[['turtwig', 3], ['chimchar', 2], ['riolu', 1], ['hootleaf', 1]], [['piplup', 3], ['koiya', 2], ['squirtle', 1]], [['riolu', 2], ['pikachu', 2], ['chimchar', 2], ['zipbee', 1]],
+      [['gible', 3], ['cragcub', 2], ['gastly', 2]], [['chimchar', 3], ['gible', 2], ['flitfire', 1]], [['riolu', 2], ['gible', 2], ['eevee', 2], ['piplup', 1]]],
+    gyms: [['s_gardenia', 'Leader Gardenia', 'leaf', 'Forest Badge', LOOK('#d86a1a', '#f2c9a0', '#3fc15a', 'none')], ['s_maylene', 'Leader Maylene', 'fight', 'Cobble Badge', LOOK('#ff7ac0', '#f6d0ae', '#3a8ae0', 'none')],
+      ['s_wake', 'Leader Crasher Wake', 'wave', 'Fen Badge', LOOK('#2a2a2a', '#c8906a', '#2e9bff', 'bandana')], ['s_fantina', 'Leader Fantina', 'ghost', 'Relic Badge', LOOK('#7a3ab0', '#f6d0ae', '#b080ff', 'wizard')],
+      ['s_volkner', 'Leader Volkner', 'spark', 'Beacon Badge', LOOK('#ffd84a', '#f6d0ae', '#2a3a6a', 'none')]],
+    champ: ['s_cynthia', 'Champion Cynthia', 'dragon', 'Sinnoh Crown', LOOK('#f4e6b0', '#f6d0ae', '#1a1a2a', 'none'), ['garchomp', 'lucario', 'gengar', 'blastoise', 'espeon']] },
+  { id: 'unova', name: 'Unova', base: 42, layout: 'b', pal: ['#c8c0ff', '#ece8ff', '#a8b0d8'], tint: '#7a6aff', mark: 'city', at: [430, 210], wx: 410, wy: 255,
+    places: [['Nuvema Town', 'A seaside town where heroes begin.'], ['Pinwheel Forest', 'A twisty forest with giant trees.'], ['Undella Bay', 'A sunny bay with lots of sea Pokemon.'],
+      ['Nimbasa Hills', 'Near the big amusement park and its Ferris wheel!'], ['Chargestone Cave', 'Floating stones crackle with electricity!'], ['Desert Resort', 'Hot sand and ancient ruins.'], ['Dragonspiral Tower', 'The oldest tower in Unova. Alder waits on top!']],
+    wild: [[['zorua', 2], ['zipbee', 3], ['axew', 1], ['pricklet', 1]], [['pipple', 3], ['pebblo', 2], ['drifty', 2]], [['zipbee', 2], ['zorua', 2], ['axew', 2]],
+      [['axew', 3], ['cragcub', 3], ['gastly', 1]], [['axew', 2], ['zorua', 2], ['cragcub', 2], ['flitfire', 1]], [['zorua', 2], ['axew', 2], ['dratini', 1], ['gible', 1]]],
+    gyms: [['u_lenora', 'Leader Lenora', 'normal', 'Basic Badge', LOOK('#2a2a2a', '#a8704a', '#ff9a3c', 'none')], ['u_burgh', 'Leader Burgh', 'leaf', 'Insect Badge', LOOK('#a06a2a', '#f2c9a0', '#7be07a', 'none')],
+      ['u_elesa', 'Leader Elesa', 'spark', 'Bolt Badge', LOOK('#ffe08a', '#f6d0ae', '#ffc928', 'none')], ['u_clay', 'Leader Clay', 'stone', 'Quake Badge', LOOK('#9a9a9a', '#e8b890', '#8a5a2a', 'explorer')],
+      ['u_drayden', 'Leader Drayden', 'dragon', 'Legend Badge', LOOK('#e8e8e8', '#e8b890', '#3a4a8a', 'none')]],
+    champ: ['u_alder', 'Champion Alder', 'normal', 'Unova Crown', LOOK('#d83a1a', '#e8b890', '#ff9a3c', 'none'), ['haxorus', 'zoroark', 'tidecrown', 'stormbuzz', 'skyflare']] },
+  { id: 'kalos', name: 'Kalos', base: 48, layout: 'c', pal: ['#ffd0e8', '#fff0f6', '#e0b8d8'], tint: '#ff7ab8', mark: 'tower', at: [455, 205], wx: 495, wy: 115,
+    places: [['Vaniville Town', 'A pretty little town with flower boxes.'], ['Santalune Forest', 'A gentle forest full of sunshine.'], ['Azure Bay', 'Blue water and a big lighthouse.'],
+      ['Lumiose Hills', 'Hills near the shining Prism Tower!'], ['Glittering Cave', 'Sparkly crystals and ancient fossils.'], ['Route 13 Dunes', 'Windy, dusty dunes.'], ['Victory Road', 'The last road of Kalos. Diantha the Champion waits!']],
+    wild: [[['froakie', 2], ['flitfire', 3], ['eevee', 2], ['ralts', 1]], [['froakie', 3], ['koiya', 2], ['squirtle', 1], ['drifty', 1]], [['flitfire', 2], ['pikachu', 2], ['eevee', 2], ['riolu', 1]],
+      [['gastly', 2], ['cragcub', 2], ['gible', 1], ['axew', 1]], [['flitfire', 3], ['cindrel', 2], ['froakie', 1]], [['eevee', 2], ['froakie', 2], ['ralts', 2], ['dratini', 1]]],
+    gyms: [['k_viola', 'Leader Viola', 'leaf', 'Bug Badge', LOOK('#f4e6b0', '#f6d0ae', '#7be07a', 'none')], ['k_korrina', 'Leader Korrina', 'fight', 'Rumble Badge', LOOK('#ffb84a', '#f6d0ae', '#3a8ae0', 'cap')],
+      ['k_clemont', 'Leader Clemont', 'spark', 'Voltage Badge', LOOK('#ffe08a', '#f6d0ae', '#2a8a7a', 'goggles')], ['k_valerie', 'Leader Valerie', 'fairy', 'Fairy Badge', LOOK('#2a2a3a', '#f8e0d0', '#ff9ad0', 'flower')],
+      ['k_olympia', 'Leader Olympia', 'psychic', 'Psychic Badge', LOOK('#7a3ab0', '#f2c9a0', '#ff5a9a', 'wizard')]],
+    champ: ['k_diantha', 'Champion Diantha', 'fairy', 'Kalos Crown', LOOK('#2a2a2a', '#f6d0ae', '#ffffff', 'none'), ['gardevoir', 'greninja', 'sylveon', 'skyflare', 'dragonite']] },
+  { id: 'alola', name: 'Alola', base: 54, layout: 'a', pal: ['#7fe0ff', '#fff4c8', '#ffd890'], tint: '#ffb020', mark: 'palm', at: [440, 205], wx: 580, wy: 255,
+    places: [['Iki Town', 'A sunny island town with a festival stage.'], ['Lush Jungle', 'A steamy jungle full of bright flowers.'], ['Brooklet Hill', 'Little waterfalls and pools.'],
+      ['Ula\'ula Meadow', 'Fields of red flowers on a breezy hill.'], ['Ten Carat Hill', 'A cave sparkling with crystals.'], ['Wela Volcano', 'A volcano park with warm rocks.'], ['Mount Lanakila', 'A snowy mountain! Professor Kukui is the Champion here!']],
+    wild: [[['hootleaf', 3], ['glimmoth', 3], ['pikachu', 2]], [['drifty', 3], ['koiya', 2], ['squirtle', 1], ['totodile', 1]], [['glimmoth', 3], ['mimikyu', 2], ['eevee', 1]],
+      [['mimikyu', 2], ['gastly', 2], ['cragcub', 2]], [['flitfire', 2], ['cindrel', 2], ['mimikyu', 1], ['gible', 1]], [['hootleaf', 2], ['mimikyu', 2], ['glimmoth', 2], ['dratini', 1]]],
+    gyms: [['a_ilima', 'Captain Ilima', 'normal', 'Normal Crystal', LOOK('#ff9ac8', '#e8b890', '#ffffff', 'none')], ['a_lana', 'Captain Lana', 'wave', 'Water Crystal', LOOK('#3a8ae0', '#f2c9a0', '#2e9bff', 'none')],
+      ['a_kiawe', 'Captain Kiawe', 'flame', 'Fire Crystal', LOOK('#2a2a2a', '#a8704a', '#ff7a2f', 'none')], ['a_mallow', 'Captain Mallow', 'leaf', 'Grass Crystal', LOOK('#3a8a3a', '#a8704a', '#7be07a', 'flower')],
+      ['a_acerola', 'Captain Acerola', 'ghost', 'Ghost Crystal', LOOK('#7a3ab0', '#f2c9a0', '#6a4aa8', 'none')]],
+    champ: ['a_kukui', 'Champion Kukui', 'normal', 'Alola Crown', LOOK('#3a2a20', '#c8906a', '#ffffff', 'cap'), ['decidueye', 'lunawing', 'mimikyu', 'raichu', 'snorlax']] },
+  { id: 'galar', name: 'Galar', base: 60, layout: 'b', pal: ['#b8d8ff', '#e8f4e0', '#a8c890'], tint: '#e03a5a', mark: 'stadium', at: [430, 210], wx: 665, wy: 115,
+    places: [['Postwick', 'A sleepy farm village with fluffy Wooloo.'], ['Turffield Fields', 'Wide green fields and a giant hill figure.'], ['Hulbury Harbor', 'A busy port with big ships.'],
+      ['Motostoke Moor', 'Windy moors with old stone walls.'], ['Galar Mine', 'A long mine with glowing rocks.'], ['Route 8 Ruins', 'Crumbly ruins and rocky steps.'], ['Hammerlocke Peak', 'The castle city on the hill. Leon the Champion waits!']],
+    wild: [[['scorbunny', 3], ['rookidee', 3], ['zipbee', 1]], [['koiya', 2], ['drifty', 2], ['pipple', 1], ['squirtle', 1]], [['rookidee', 3], ['scorbunny', 2], ['eevee', 1]],
+      [['dreepy', 3], ['cragcub', 2], ['gastly', 2]], [['scorbunny', 2], ['dreepy', 2], ['cindrel', 1], ['axew', 1]], [['dreepy', 2], ['rookidee', 2], ['gible', 1], ['dratini', 1]]],
+    gyms: [['g_milo', 'Leader Milo', 'leaf', 'Grass Badge', LOOK('#f4e6b0', '#f2c9a0', '#3fc15a', 'cap')], ['g_nessa', 'Leader Nessa', 'wave', 'Water Badge', LOOK('#1a1a2a', '#a8704a', '#2e9bff', 'none')],
+      ['g_kabu', 'Leader Kabu', 'flame', 'Fire Badge', LOOK('#9a9a9a', '#e8b890', '#ff7a2f', 'bandana')], ['g_opal', 'Leader Opal', 'fairy', 'Fairy Badge', LOOK('#e8e8e8', '#f6d0ae', '#b080ff', 'wizard')],
+      ['g_raihan', 'Leader Raihan', 'dragon', 'Dragon Badge', LOOK('#2a2a2a', '#a8704a', '#2a3a7a', 'bandana')]],
+    champ: ['g_leon', 'Champion Leon', 'flame', 'Galar Crown', LOOK('#7a3ab0', '#c8906a', '#d83a1a', 'cap'), ['cinderace', 'dragapult', 'corviknight', 'haxorus', 'solarmane']] },
+  { id: 'paldea', name: 'Paldea', base: 66, layout: 'c', pal: ['#ffc8a0', '#fff0dc', '#e8b880'], tint: '#ff6a2a', mark: 'crater', at: [455, 210], wx: 750, wy: 255,
+    places: [['Cabo Poco', 'A cosy cliff-top home by the sea.'], ['South Province Meadow', 'Rolling meadows and windmills.'], ['Casseroya Lake', 'A giant lake with little islands.'],
+      ['Tagtree Thicket', 'A thick forest where it is always a bit dark.'], ['Alfornada Cavern', 'A deep cavern full of surprises.'], ['Asado Desert', 'A hot, wide desert.'], ['Area Zero Crater', 'The great crater! Geeta, the Top Champion, waits here!']],
+    wild: [[['sprigatito', 3], ['tinkatink', 3], ['pikachu', 1]], [['koiya', 2], ['drifty', 2], ['totodile', 1], ['froakie', 1], ['mudkip', 1]], [['tinkatink', 3], ['sprigatito', 2], ['riolu', 1]],
+      [['tinkatink', 2], ['gible', 2], ['gastly', 2], ['dreepy', 1]], [['sprigatito', 2], ['flitfire', 2], ['scorbunny', 1], ['axew', 1]], [['tinkatink', 2], ['sprigatito', 2], ['dratini', 1], ['gible', 1], ['koraidon', 0.3], ['miraidon', 0.3]]],
+    gyms: [['p_katy', 'Leader Katy', 'leaf', 'Bug Badge', LOOK('#ffd84a', '#f6d0ae', '#ffb02e', 'none')], ['p_kofu', 'Leader Kofu', 'wave', 'Water Badge', LOOK('#3a2a20', '#a8704a', '#2e9bff', 'bandana')],
+      ['p_iono', 'Leader Iono', 'spark', 'Electric Badge', LOOK('#ff7ac0', '#f6d0ae', '#a06bff', 'cat')], ['p_tulip', 'Leader Tulip', 'psychic', 'Psychic Badge', LOOK('#ff9ad0', '#f6d0ae', '#ff5a9a', 'none')],
+      ['p_larry', 'Leader Larry', 'normal', 'Normal Badge', LOOK('#2a2a2a', '#e8b890', '#9a98b2', 'none')]],
+    champ: ['p_geeta', 'Champion Geeta', 'dark', 'Paldea Crown', LOOK('#f4f4f4', '#a8704a', '#1a1a2a', 'none'), ['meowscarada', 'tinkaton', 'garchomp', 'gengar', 'espeon']] }
+];
+const REGION_BY_ID = {}; REGIONS.forEach((R, i) => { R.idx = i; REGION_BY_ID[R.id] = R; });
+const SLOTS = ['home', 'meadow', 'lake', 'hills', 'caves', 'canyon', 'summit'];
+const SLOT_THEME = { home: 'village', meadow: 'meadow', lake: 'lake', hills: 'hills', caves: 'caves', canyon: 'canyon', summit: 'summit' };
+const TRICKS = {
+  normal: 'Normal pals have no weak spot... except Fighting moves! Hit them hard with Fighting.',
+  flame: 'Fire moves can Burn you! Bring Wave or Stone pals.', wave: 'Big waves! Leaf and Spark moves are super strong here.',
+  leaf: 'Sleepy Song can make you miss turns. Flame moves burn Leaf pals!', spark: 'Zaps can stop you moving! Stone pals laugh at Spark moves.',
+  stone: 'Rock-hard Defence! Crack it with Wave, Leaf or Fighting moves.', fight: 'Super strong punches! Psychic and Fairy moves beat Fighting pals.',
+  psychic: 'Mind power! Ghost and Dark moves are super effective.', ghost: 'Spooky! Ghost and Dark moves work best against Ghosts.',
+  dark: 'Sneaky Dark pals! Fighting and Fairy moves beat them.', dragon: 'Mighty dragons! Dragon and Fairy moves are super effective.',
+  fairy: 'Fairies beat dragons! Hit them with Stone moves.'
+};
+const GYM_ITEMS = ['superorb', 'bigberry', 'candy', 'sparkle', 'powersnack'];
+const ROAMER_NAMES = ['Ace Trainer Kim', 'Hiker Bo', 'Swimmer Lu', 'Bug Catcher Rio', 'Psychic Nia', 'Lass Ivy', 'Youngster Joey', 'Fisher Hal', 'Camper Ted', 'Picnicker Sue', 'Ranger Ash',
+  'Dragon Tamer Ken', 'Scientist Ada', 'Black Belt Koji', 'Beauty Lin', 'Sailor Sam', 'Artist Mae', 'Ninja Boy Taro', 'Pokefan Rosa', 'Veteran Dex', 'Gardener Fern', 'Skier Elsa', 'Biker Max', 'Guitarist Jay'];
+const ROAMER_LOOKS = [LOOK('#3a2a20', '#c8906a', '#ff5a6a', 'cap'), LOOK('#ffd84a', '#f6d0ae', '#4fd3ff', 'beanie'), LOOK('#d83a1a', '#f2c9a0', '#ffb02e', 'goggles'), LOOK('#2a5aa0', '#e8b890', '#ffffff', 'bandana'),
+  LOOK('#b080ff', '#f2d0b0', '#ff7ac0', 'flower'), LOOK('#5a3a1a', '#c8906a', '#3fc15a', 'explorer'), LOOK('#2a2a2a', '#a8704a', '#a06bff', 'cat'), LOOK('#8a5a2a', '#f2c9a0', '#2e9bff', 'helmet')];
+const RHELLO = ['Let\'s see how strong you are!', 'My team trained all morning for this!', 'You look tough. Battle me!', 'I never lose here. Well... almost never!', 'Ready? Go, go, go!', 'This will be a super battle!'];
+const finals3 = (rid, type) => Object.values(SPECIES).filter(s => !s.evolvesTo && !s.legendary && (!type || s.type === type) && (!rid || s.region === rid)).map(s => s.id);
+function gymTeam(type, rid, lvl, n, seed) {
+  const pool = finals3(rid, type).concat(finals3(null, type)).concat(finals3(rid)), team = [];
+  for (const id of pool) { if (team.length >= n) break; if (!team.some(t => t[0] === id)) team.push([id, lvl + team.length]); }
+  if (seed % 2) team.reverse();
+  team.forEach((t, i) => { t[1] = lvl + i; });   // the last pal is the strongest
+  return team;
+}
+function buildRegions() {
+  let rIdx = 0;
+  for (const R of REGIONS) {
+    if (R.id === 'kanto') continue;
+    const P = REGION_LAYOUTS[R.layout];
+    R.gymIds = R.gyms.map(g => g[0]).concat([R.champ[0]]); R.champId = R.champ[0];
+    R.locs = SLOTS.map((slot, k) => {
+      const th = R.id + '_' + slot, lo = R.base + (k - 1) * 2; THEMES[th] = regionTheme(SLOT_THEME[slot], R.tint);
+      return { id: R.id + '_' + slot, slot, region: R.id, name: R.places[k][0], blurb: R.places[k][1], x: P[k][0], y: P[k][1], theme: th,
+        lv: k ? [lo, lo + 3] : undefined, wild: k ? R.wild[k - 1] : null, gym: k ? R.gymIds[k - 1] : null };
+    });
+    // Gym Leaders
+    R.gyms.forEach(([id, name, type, badge, look], k) => {
+      const lvl = R.base + 4 + k * 2, n = k < 2 ? 3 : 4;
+      TRAINERS[id] = Object.assign({ name, title: TYPES[type].name + ' Gym', type, badge, team: gymTeam(type, R.id, lvl, n, k), heals: k < 2 ? 1 : 2, smart: Math.min(1, .86 + k * .03), region: R.id,
+        trick: TRICKS[type], reward: { coins: 260 + lvl * 12, item: [GYM_ITEMS[k], 2] },
+        hello: 'Welcome to the ' + R.name + ' ' + TYPES[type].name + ' Gym! I am ' + name.replace(/^(Leader|Captain) /, '') + '. Show me your best!', win: 'Wow! You earned the ' + badge + '!' }, look);
+    });
+    // the Champion
+    const [cid, cname, ctype, cbadge, clook, cteam] = R.champ, clv = R.base + 15;
+    TRAINERS[cid] = Object.assign({ name: cname, title: R.name + ' League', type: ctype, badge: cbadge, champ: true, region: R.id, heals: 2, smart: 1,
+      team: cteam.map((sp, i) => [sp, clv + (i === cteam.length - 1 ? 2 : i > 2 ? 1 : 0)]), trick: 'The Champion has a mixed team. Bring pals of many different types, and use your items!',
+      reward: { coins: 900 + clv * 15, item: ['candy', 3] }, hello: 'So you made it all the way to the top of ' + R.name + '! I am the Champion. Give it everything you have!', win: 'Incredible! You are the new ' + R.name + ' Champion!' }, clook);
+    // Trainers on the map: 2 in every wild place
+    R.locs.forEach((L, k) => {
+      if (!k) return;
+      for (let j = 0; j < 2; j++) {
+        const id = 'r3_' + L.id + j, ni = (rIdx * 13 + k * 2 + j) % ROAMER_NAMES.length, roots = L.wild.filter(([w]) => !SPECIES[w].legendary).map(w => w[0]);
+        const n = k < 3 ? 2 : 3, lvl = L.lv[1] + j, team = [];
+        for (let m = 0; m < n; m++) { const root = roots[(j + m * 2 + k) % roots.length]; team.push([formForLevel(root, lvl), lvl]); }
+        const look = ROAMER_LOOKS[(rIdx + k + j) % ROAMER_LOOKS.length], coins = 60 + lvl * 4, hello = RHELLO[(k + j + rIdx) % RHELLO.length];
+        ROAMERS.push([id, L.id, ROAMER_NAMES[ni], look, team, hello, coins]);
+        TRAINERS[id] = Object.assign({ name: ROAMER_NAMES[ni], title: 'Trainer', type: SPECIES[team[0][0]].type, badge: '', team, reward: { coins, item: [TR_ITEMS[(k + j) % TR_ITEMS.length], 2] }, hello, win: 'Great battle! You are strong!', smart: .82 }, look);
+      }
+    });
+    rIdx++;
+  }
+  const K = REGIONS[0]; K.locs = LOCATIONS.slice(); K.gymIds = GYM_ORDER.slice(); K.champId = 'aurora';
+}
+// The World Champion of the Master League (after all 8 regions!)
+TRAINERS.master = Object.assign({ name: 'World Champion Red', title: 'Master League', type: 'normal', badge: 'World Champion Star', champ: true, heals: 2, smart: 1,
+  team: [['raichu', 82], ['snorlax', 83], ['blastoise', 84], ['dragonite', 85], ['solarmane', 86]],
+  trick: 'The strongest Trainer in the world! 5 pals, lots of types. Think hard about every single move.', reward: { coins: 3000, item: ['candy', 5] },
+  hello: '...', win: 'You are the WORLD CHAMPION!' }, LOOK('#2a2a2a', '#f2c9a0', '#d83a1a', 'cap'));
+// Kanto's places get some of the new Kanto Pokemon too (Mewtwo appears at Starlight Summit after you are Champion!)
+LOCATIONS[1].wild.push(['pikachu', 2]); LOCATIONS[2].wild.push(['squirtle', 2]); LOCATIONS[3].wild.push(['eevee', 1.5], ['pikachu', 1]);
+LOCATIONS[4].wild.push(['gastly', 2]); LOCATIONS[5].wild.push(['dratini', 1]); LOCATIONS[6].wild.push(['snorlax', 1.5], ['eevee', 1], ['mewtwo', 0.4]);
+
+// ----- 10c. region switching + save data -----
+function regionTheme(base, tint) {   // a region-coloured copy of one of the PART 3 backgrounds
+  const B = THEMES[base], m = c => mixHex(c, tint, .2), T = { base };
+  for (const k in B) { const v = B[k]; T[k] = Array.isArray(v) ? v.map(m) : (typeof v === 'string' && v[0] === '#') ? m(v) : v; }
+  return T;
+}
+function baseTheme(name) { return (THEMES[name] && THEMES[name].base) || name; }
+// Eevee picks a form; all other Pokemon follow their one evolution line
+const _formForLevel0 = formForLevel;
+formForLevel = function (id, lvl) { const s = SPECIES[id]; if (s && s.branch && lvl >= s.evoLvl) return s.branch[lvl % s.branch.length]; return _formForLevel0(id, lvl); };
+const _familyRoot0 = familyRoot;
+familyRoot = function (id) { const s = SPECIES[id]; return s && s.from ? familyRoot(s.from) : _familyRoot0(id); };
+buildRegions();
+const TOWER_BOSSES = REGIONS.reduce((a, R) => a.concat(R.gymIds), []);
+
+function curRegion() { return REGION_BY_ID[(S && S.v3 && S.v3.region) || 'kanto'] || REGIONS[0]; }
+function regionDone(s, rid) { return rid === 'kanto' ? !!s.champion : !!s.badges[REGION_BY_ID[rid].champId]; }
+function regionOpen(s, rid) { const i = REGION_BY_ID[rid].idx; return i === 0 || regionDone(s, REGIONS[i - 1].id); }
+function regionBadges(s, R) { return R.gymIds.filter(g => g === 'aurora' ? s.champion : s.badges[g]).length; }
+function allChamps() { return REGIONS.every(R => regionDone(S, R.id)); }
+function nextOpenRegion() { return REGIONS.find(R => R.id !== 'kanto' && regionOpen(S, R.id) && !regionDone(S, R.id)); }
+function applyRegionData(rid) {   // the map, gyms and paths all read these live lists
+  const R = REGION_BY_ID[rid] || REGIONS[0];
+  LOCATIONS.length = 0; R.locs.forEach(l => LOCATIONS.push(l));
+  MAP_PATH_PTS.length = 0; LOCATIONS.forEach(l => MAP_PATH_PTS.push([l.x, l.y]));
+  GYM_ORDER.length = 0; R.gymIds.forEach(g => GYM_ORDER.push(g));
+  _treeOk = null;
+}
+function ensureV3(s) {   // old saves get these fields; they keep every pal, badge and coin
+  if (!s.v3) s.v3 = { region: 'kanto', unl: {}, visited: { kanto: 1 }, master: 0 };
+  const V = s.v3; V.unl = V.unl || {}; V.visited = V.visited || { kanto: 1 };
+  if (!REGION_BY_ID[V.region] || !regionOpen(s, V.region)) { if (V.region !== 'kanto' && REGION_BY_ID[V.region]) V.unl[V.region] = s.unlocked; V.region = 'kanto'; s.unlocked = V.unl.kanto || s.unlocked || 1; }
+  applyRegionData(V.region);
+  if (typeof s.unlocked !== 'number' || s.unlocked < 1) s.unlocked = 1;
+  s.unlocked = Math.min(s.unlocked, LOCATIONS.length - 1);
+  if (locIndex(s.loc) < 0) s.loc = LOCATIONS[0].id;
+  return s;
+}
+const _ensureV2_0 = ensureV2;
+ensureV2 = function (s) { _ensureV2_0(s); return ensureV3(s); };
+
+async function travelRegion(rid) {
+  if (!S || rid === S.v3.region || !regionOpen(S, rid)) return;
+  const R = REGION_BY_ID[rid], first = !S.v3.visited[rid];
+  S.v3.unl[S.v3.region] = S.unlocked; S.v3.region = rid; applyRegionData(rid);
+  S.unlocked = Math.max(1, Math.min(LOCATIONS.length - 1, S.v3.unl[rid] || 1)); S.v3.visited[rid] = 1; S.loc = LOCATIONS[0].id; healAll(); saveGame();
+  Sound.play('whoosh'); await fadeOut(); await enterMap(false);
+  if (first) {
+    const stars = Object.values(SPECIES).filter(s => s.region === rid && !s.legendary && !s.from && familyRoot(s.id) === s.id).slice(0, 4);
+    Sound.play('fanfare'); confetti(80);
+    await openPopup('<div class="pcard card" style="width:680px"><div class="ribbon">NEW REGION!</div><h2>Welcome to ' + R.name + '!</h2>' +
+      '<div class="rstar">' + stars.map(s => '<canvas data-sp="' + s.id + '" data-w="120" data-h="104" data-live="1" data-sil="1"></canvas>').join('') + '</div>' +
+      '<div class="fact">New Pokemon live here! Win 5 ' + R.name + ' Gym badges, then beat <b>' + TRAINERS[R.champId].name + '</b> on the summit to become ' + R.name + ' Champion.</div>' +
+      '<div class="fact" style="background:#fff3d6">Wild Pokemon here are level ' + R.base + '+. Your pals can now grow all the way to level ' + CONFIG.LEVEL_CAP + '!</div>' +
+      '<button class="btn green big" data-close="1">Let\'s go!</button></div>');
+  } else toast('Welcome back!', R.name + ' Region', svgGlyph('star', 30, '#e0a000'), 2600);
+  const got = checkAchievements(); got.forEach(a => toast('Trophy won! +' + a.reward + ' coins', a.name, svgGlyph('trophy', 32, '#c47a00'))); if (got.length) { refreshHud(); saveGame(); }
+}
+
+// ----- 10d. goals, gyms, Eevee and the Pokedex -----
+const _currentGoal0 = currentGoal;
+function regionGoal() {
+  const R = curRegion(), nb = LOCATIONS.find(l => l.gym && !S.badges[l.gym]);
+  if (!nb) return null;
+  const idx = LOCATIONS.indexOf(nb), T = TRAINERS[nb.gym], w = S.wins[nb.id] || 0, need = CONFIG.WILD_WINS_FOR_GYM;
+  if (idx > S.unlocked) return { text: 'Win a badge to open the way to ' + nb.name + '!', frac: 0 };
+  if (w < need) return { text: 'Win ' + (need - w) + ' more wild ' + (need - w === 1 ? 'battle' : 'battles') + ' in ' + nb.name + ' to open the ' + (T.champ ? R.name + ' League' : T.title) + '!', frac: w / need };
+  if (!trainerGymOk(nb)) return { text: 'Beat a trainer in ' + nb.name + ' to open the ' + (T.champ ? R.name + ' League' : T.title) + '!', frac: .85 };
+  return { text: T.champ ? 'Challenge ' + T.name + ' at ' + nb.name + '!' : 'The ' + T.title + ' is open! Go win the ' + T.badge + '!', frac: 1 };
+}
+currentGoal = function () {
+  if (!S || !S.v3) return _currentGoal0();
+  const R = curRegion();
+  if (R.id !== 'kanto') { const g = regionGoal(); if (g) return g; }
+  if (R.id !== 'kanto' || S.champion) {
+    const nx = nextOpenRegion();
+    if (nx) return { text: (R.id === 'kanto' ? 'New adventure! ' : R.name + ' cleared! ') + 'Tap World and fly to ' + nx.name + ' for new Pokemon and Gyms!', frac: R.id === 'kanto' ? .5 : 1 };
+    if (allChamps() && !S.v3.master) return { text: 'You beat every Champion! Tap World and enter the MASTER LEAGUE!', frac: 1 };
+  }
+  return _currentGoal0();
+};
+const _gymWon0 = gymWon;
+gymWon = async function (L, id) {
+  const first = id === 'aurora' ? !S.champion : !S.badges[id];
+  await _gymWon0(L, id);
+  if (!first || !(id === 'aurora' || (TRAINERS[id] && TRAINERS[id].champ))) return;
+  const nx = nextOpenRegion();
+  const msg = nx ? 'The <b>' + nx.name + '</b> region is open! Tap <b>World</b> at the top to fly there.' : (allChamps() ? 'You beat ALL 9 Champions! The <b>Master League</b> is open on the World map!' : '');
+  if (!msg) return;
+  Sound.play('fanfare'); confetti(90);
+  const r = await openPopup('<div class="pcard card"><div class="ribbon">WORLD MAP</div><h2>A new adventure!</h2><canvas data-draw="world" data-w="420" data-h="190" data-live="1" data-mini="1"></canvas><div class="fact">' + msg + '</div>' +
+    '<button class="btn orange big" data-close="go">Open World map</button> <button class="btn gray" data-close="no">Later</button></div>');
+  if (r === 'go') openWorldMap();
+};
+const _evolveScene0 = evolveScene;
+evolveScene = async function (pal) {   // Eevee: YOU choose what it becomes!
+  const sp = SPECIES[pal.sp];
+  if (!sp.branch) return _evolveScene0(pal);
+  const p = $('popup'); p.style.zIndex = 80;
+  const pick = await openPopup('<div class="pcard card" style="width:760px"><div class="ribbon">EVOLUTION!</div><h2>' + sp.name + ' is ready to evolve!</h2><div class="fact">Pick what it becomes. Each one is a different type!</div><div class="evopick">' +
+    sp.branch.map(id => '<button class="evo" data-close="' + id + '"><canvas data-sp="' + id + '" data-w="104" data-h="92" data-live="1"></canvas><b>' + SPECIES[id].name + '</b>' + typeChip(SPECIES[id].type) + '</button>').join('') + '</div></div>');
+  p.style.zIndex = '';
+  sp.evolvesTo = SPECIES[pick] ? pick : sp.branch[0];
+  try { return await _evolveScene0(pal); } finally { sp.evolvesTo = sp.branch[0]; }
+};
+whereFound = function (spId) {
+  const sp = SPECIES[spId], root = familyRoot(spId);
+  if (root !== spId) { const pre = Object.values(SPECIES).find(s => s.evolvesTo === spId && !s.branch) || SPECIES[sp.from] || SPECIES[root]; return 'Evolve ' + pre.name + '!'; }
+  const out = []; for (const R of REGIONS) for (const l of R.locs) if (l.wild && l.wild.some(([id]) => id === root)) out.push(l.name + (R.id !== 'kanto' ? ' (' + R.name + ')' : ''));
+  return out.length ? 'Found in: ' + out.slice(0, 3).join(', ') + (out.length > 3 ? ' and more' : '') : 'A secret pal...';
+};
+const _bookDetail0 = bookDetail;
+bookDetail = function () {
+  _bookDetail0(); const d = $('bookDetail'), id = bookSel; if (!d || !SPECIES[id]) return;
+  const sp = SPECIES[id], known = S.caught[id] || S.seen[id], n = ALL_SPECIES_IDS.indexOf(id) + 1, ex = document.createElement('div'); ex.className = 'dexx';
+  ex.textContent = 'No. ' + String(n).padStart(3, '0') + (known ? '  •  ' + REAL_TYPES[id] + (sp.region ? '  •  ' + REGION_BY_ID[sp.region].name : '') + (sp.legendary ? '  •  Legendary!' : '') : '');
+  d.insertBefore(ex, d.children[2] || null);
+};
+const _refreshHud0 = refreshHud;
+refreshHud = function () {
+  _refreshHud0(); const R = curRegion(); if (R.id === 'kanto') return;
+  const on = !!S.badges[R.champId], st = $('badgeRow').lastElementChild; if (st) { st.className = 'bslot ' + (on ? 'on' : ''); st.style.background = on ? '#ffc928' : ''; st.innerHTML = svgGlyph('star', 16, on ? '#fff' : '#b8b6cc'); }
+};
+// popups wait their turn, so two never sit on top of each other
+const _openPopup0 = openPopup; let _popQ = Promise.resolve();
+openPopup = function (html, after) { const run = _popQ.then(() => _openPopup0(html, after)); _popQ = run.catch(() => { }); return run; };
+function legendOk(id) { const s = SPECIES[id]; if (!s.legendary) return true; return regionDone(S, curRegion().id); }
+const LEGEND_LV = { starwyrm: 25, mewtwo: 32 };
+
+// ----- 10e. map pictures -----
+function mapPalette() { return curRegion().pal; }
+function drawLandmark(ctx, kind, x, y, s, t) {   // one famous place per region, painted with simple shapes
+  ctx.save(); ctx.translate(x, y); ctx.scale(s, s); ctx.lineJoin = 'round';
+  ellipse(ctx, 0, 4, 70, 14); ctx.fillStyle = 'rgba(30,20,60,.16)'; ctx.fill();
+  const box = (x0, y0, w, h, c) => { ctx.beginPath(); ctx.rect(x0, y0, w, h); paintGloss(ctx, c, x0 + w / 2, y0 + h / 2, Math.max(w, h) / 2, 2.4, shade(c, -.45)); };
+  if (kind === 'pagoda') {   // Johto's Bell Tower
+    for (let i = 0; i < 4; i++) { const w = 52 - i * 10, yb = -i * 30; box(-w / 2, yb - 22, w, 22, '#d8573a');
+      ctx.beginPath(); ctx.moveTo(-w / 2 - 16, yb - 20); ctx.quadraticCurveTo(0, yb - 34, w / 2 + 16, yb - 20); ctx.lineTo(w / 2 + 6, yb - 30); ctx.lineTo(-w / 2 - 6, yb - 30); ctx.closePath(); paintGloss(ctx, '#5a3a2a', 0, yb - 26, w, 2.4, '#2a1a10'); }
+    ctx.fillStyle = '#ffd23f'; ctx.fillRect(-2, -150, 4, 30); glow(ctx, 0, -150, 22, '#ffd23f', .5 + .3 * Math.sin(t * 2));
+  } else if (kind === 'volcano') {   // Mt. Chimney
+    ctx.beginPath(); ctx.moveTo(-80, 0); ctx.lineTo(-22, -96); ctx.lineTo(22, -96); ctx.lineTo(80, 0); ctx.closePath(); paintGloss(ctx, '#b8643a', 0, -50, 80, 2.4, '#6a3018');
+    ctx.beginPath(); ctx.moveTo(-22, -96); ctx.lineTo(-10, -80); ctx.lineTo(0, -92); ctx.lineTo(12, -78); ctx.lineTo(22, -96); ctx.closePath(); ctx.fillStyle = '#ff7a2f'; ctx.fill(); glow(ctx, 0, -98, 40, '#ff9a3c', .5);
+    for (let i = 0; i < 4; i++) { const k = (t * .35 + i / 4) % 1; ctx.globalAlpha = .55 * (1 - k); ellipse(ctx, Math.sin(k * 6 + i) * 10, -104 - k * 70, 12 + k * 16, 9 + k * 10); ctx.fillStyle = '#e8e4f0'; ctx.fill(); } ctx.globalAlpha = 1;
+  } else if (kind === 'pillars') {   // Spear Pillar on snowy Mt. Coronet
+    ctx.beginPath(); ctx.moveTo(-90, 0); ctx.lineTo(0, -70); ctx.lineTo(90, 0); ctx.closePath(); paintGloss(ctx, '#9ab0d8', 0, -30, 90, 2.4, '#4a5a88');
+    ctx.beginPath(); ctx.moveTo(-30, -47); ctx.lineTo(0, -70); ctx.lineTo(30, -47); ctx.quadraticCurveTo(0, -40, -30, -47); ctx.fillStyle = '#ffffff'; ctx.fill();
+    for (let i = 0; i < 4; i++) box(-42 + i * 24, -132, 10, 62, '#f4f4ff'); box(-52, -142, 104, 12, '#e8e8f8'); glow(ctx, 0, -150, 30, '#c8a0ff', .3 + .2 * Math.sin(t * 2));
+  } else if (kind === 'city') {   // Castelia City skyline + bridge
+    const B = [[-70, 60], [-46, 92], [-20, 70], [6, 116], [32, 80], [56, 100]];
+    for (const [bx, h] of B) { box(bx, -h, 22, h, '#8a90c0'); ctx.fillStyle = 'rgba(255,240,150,' + (.5 + .4 * Math.sin(t * 2 + bx)).toFixed(2) + ')'; for (let wy = -h + 8; wy < -8; wy += 14) { ctx.fillRect(bx + 4, wy, 5, 6); ctx.fillRect(bx + 13, wy, 5, 6); } }
+    ctx.strokeStyle = '#d84a4a'; ctx.lineWidth = 4; ctx.beginPath(); ctx.moveTo(-100, -10); ctx.quadraticCurveTo(-70, -60, -40, -10); ctx.stroke();
+  } else if (kind === 'tower') {   // Prism Tower in Lumiose
+    ctx.beginPath(); ctx.moveTo(-40, 0); ctx.quadraticCurveTo(-8, -60, -4, -150); ctx.lineTo(4, -150); ctx.quadraticCurveTo(8, -60, 40, 0); ctx.lineTo(24, 0); ctx.quadraticCurveTo(0, -30, -24, 0); ctx.closePath(); paintGloss(ctx, '#b8b0d0', 0, -60, 60, 2.4, '#5a5078');
+    ctx.strokeStyle = 'rgba(90,80,120,.6)'; ctx.lineWidth = 1.5; for (let yy = -20; yy > -140; yy -= 18) { const w = 30 * (1 + yy / 160); ctx.beginPath(); ctx.moveTo(-w, yy); ctx.lineTo(w, yy); ctx.stroke(); }
+    glow(ctx, 0, -152, 26, '#ffe14a', .5 + .4 * Math.sin(t * 3)); ctx.beginPath(); ctx.arc(0, -152, 6, 0, TAU); ctx.fillStyle = '#fff8c0'; ctx.fill();
+  } else if (kind === 'palm') {   // Alola beach
+    ellipse(ctx, 0, -4, 80, 20); paintGloss(ctx, '#ffe09a', 0, -4, 80, 2.4, '#c8a050');
+    for (const [px, h, l] of [[-26, 90, -1], [24, 70, 1]]) { ctx.strokeStyle = '#a0703a'; ctx.lineWidth = 7; ctx.lineCap = 'round'; ctx.beginPath(); ctx.moveTo(px, -8); ctx.quadraticCurveTo(px + l * 14, -h / 2, px + l * 6, -h); ctx.stroke();
+      for (let i = 0; i < 5; i++) { ctx.save(); ctx.translate(px + l * 6, -h); ctx.rotate(-2.6 + i * .7 + Math.sin(t * 1.5 + i) * .06); leafShape(ctx, 38, 12); ctx.fillStyle = i % 2 ? '#3fc15a' : '#2fa04a'; ctx.fill(); ctx.restore(); } }
+    glow(ctx, 60, -110, 34, '#ffd23f', .6);
+  } else if (kind === 'stadium') {   // a Galar Gym stadium
+    ellipse(ctx, 0, -20, 74, 26); paintGloss(ctx, '#c8c0d8', 0, -20, 74, 2.4, '#5a5078'); box(-74, -48, 148, 28, '#e8e4f0'); ellipse(ctx, 0, -48, 74, 22); paintGloss(ctx, '#3fc15a', 0, -48, 70, 2.4, '#1f7a39');
+    ctx.strokeStyle = '#fff'; ctx.lineWidth = 2; ellipse(ctx, 0, -48, 30, 9); ctx.stroke();
+    for (const fx of [-60, 0, 60]) { ctx.strokeStyle = '#5a5078'; ctx.lineWidth = 2.5; ctx.beginPath(); ctx.moveTo(fx, -66); ctx.lineTo(fx, -100); ctx.stroke(); ctx.beginPath(); ctx.moveTo(fx, -100); ctx.lineTo(fx + 20 + Math.sin(t * 4 + fx) * 3, -94); ctx.lineTo(fx, -88); ctx.fillStyle = '#e03a5a'; ctx.fill(); }
+  } else if (kind === 'crater') {   // Area Zero, the great crater
+    ellipse(ctx, 0, -10, 86, 30); paintGloss(ctx, '#a07858', 0, -10, 86, 2.4, '#5a3a20'); ellipse(ctx, 0, -12, 60, 18); const g = ctx.createRadialGradient(0, -12, 2, 0, -12, 60); g.addColorStop(0, '#fff6c0'); g.addColorStop(.5, '#7ad8ff'); g.addColorStop(1, '#3a5aa8'); ctx.fillStyle = g; ctx.fill();
+    glow(ctx, 0, -14, 60, '#a8f0ff', .35 + .2 * Math.sin(t * 2)); for (let i = 0; i < 5; i++) { const a = t * .8 + i * 1.26; ctx.fillStyle = '#ffffff'; sparklePath(ctx, Math.cos(a) * 44, -14 + Math.sin(a) * 12, 4); ctx.fill(); }
+  }
+  ctx.restore();
+}
+function drawRegionExtras(ctx, t) { const R = curRegion(); if (R.mark) drawLandmark(ctx, R.mark, R.at[0], R.at[1], .85, t); }
+function drawRegionBanner(ctx, t) {
+  const R = curRegion(), txt = R.name + ' Region'; ctx.save(); ctx.font = '700 20px GCFredoka, Fredoka, "Trebuchet MS", sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+  const w = ctx.measureText(txt).width + 40, x = 700, y = 94; roundRect(ctx, x - w / 2, y - 17, w, 34, 17); ctx.fillStyle = 'rgba(255,255,255,.92)'; ctx.fill(); ctx.lineWidth = 3; ctx.strokeStyle = R.tint; ctx.stroke();
+  ctx.fillStyle = shade(R.tint, -.45); ctx.fillText(txt, x, y + 1); ctx.restore();
+}
+const WORLD_PTS = REGIONS.map(R => [R.wx, R.wy]);
+DRAWERS.world = (ctx, w, h, t, cv) => {   // the World Map: 9 islands joined by a sea route
+  const k = w / 820; ctx.save(); ctx.scale(k, k); const W = 820, H = h / k;
+  const g = ctx.createLinearGradient(0, 0, 0, H); g.addColorStop(0, '#7fd4ff'); g.addColorStop(1, '#2f8ee8'); ctx.fillStyle = g; roundRect(ctx, 0, 0, W, H, 26); ctx.fill();
+  ctx.strokeStyle = 'rgba(255,255,255,.45)'; ctx.lineWidth = 2.4; ctx.lineCap = 'round';
+  for (let i = 0; i < 14; i++) { const x = (i * 131 + t * 12) % (W + 60) - 30, y = 30 + (i * 67) % (H - 40); ctx.beginPath(); ctx.moveTo(x, y); ctx.quadraticCurveTo(x + 9, y - 5, x + 18, y); ctx.stroke(); }
+  ctx.setLineDash([3, 12]); ctx.lineDashOffset = -t * 8; ctx.lineWidth = 5; ctx.strokeStyle = '#fff6d0'; ctx.beginPath(); WORLD_PTS.forEach(([x, y], i) => i ? ctx.lineTo(x, y) : ctx.moveTo(x, y)); ctx.stroke(); ctx.setLineDash([]);
+  REGIONS.forEach((R, i) => {
+    const [x, y] = WORLD_PTS[i], open = S ? regionOpen(S, R.id) : i === 0, cur = S && S.v3 && S.v3.region === R.id;
+    ctx.save(); ctx.translate(x, y); if (cur) { glow(ctx, 0, 0, 80, '#fff6a0', .55 + .2 * Math.sin(t * 3)); }
+    blobPath(ctx, 0, 6, 54, 30, .1); paintGloss(ctx, open ? R.pal[2] : '#a8a4bc', 0, 0, 54, 3, open ? shade(R.tint, -.4) : '#6a6680');
+    blobPath(ctx, 0, 2, 40, 20, .1); ctx.fillStyle = open ? mixHex(R.pal[2], '#ffffff', .25) : '#c4c2d4'; ctx.fill();
+    if (R.mark) { ctx.globalAlpha = open ? 1 : .45; drawLandmark(ctx, R.mark, 0, 12, .3, t); ctx.globalAlpha = 1; } else if (open) { drawTree(ctx, -14, 12, .35, .2, t); drawTree(ctx, 14, 14, .3, .6, t); }
+    if (S && regionDone(S, R.id)) { ctx.beginPath(); ctx.arc(40, -22, 13, 0, TAU); paintGloss(ctx, '#ffcf33', 40, -22, 14, 2.4, '#9a6a00'); drawGlyph(ctx, 'star', 40, -22, 15, '#fff'); }
+    ctx.restore();
+  });
+  if (cv && cv.dataset.mini !== '1') { /* the clickable buttons sit on top (HTML) */ }
+  ctx.restore();
+};
+async function openWorldMap() {
+  if (!S || G.busy || M.traveling || G.scene !== 'map') return;
+  Sound.play('click');
+  const btns = REGIONS.map((R, i) => {
+    const open = regionOpen(S, R.id), cur = R.id === S.v3.region, nb = regionBadges(S, R), x = R.wx, y = R.wy + 30;
+    return '<button class="wreg ' + (open ? '' : 'locked ') + (cur ? 'cur' : '') + '" style="left:' + (x - 54) + 'px;top:' + y + 'px;--rc:' + R.tint + '" ' + (open ? 'data-close="' + R.id + '"' : 'data-close="locked"') + '>' +
+      '<b>' + (open ? '' : svgGlyph('lock', 15, '#fff') + ' ') + R.name + '</b><small>' + (cur ? 'You are here' : open ? nb + '/6 badges' : 'Locked') + '</small></button>';
+  }).join('');
+  const nx = nextOpenRegion(), hint = allChamps() ? (S.v3.master ? 'You are the WORLD CHAMPION! Rematch the Master League any time.' : 'Every Champion is beaten! The MASTER LEAGUE is waiting for you!')
+    : nx ? 'Next stop: <b>' + nx.name + '</b>. Beat each region\'s Champion to open the next one.' : 'Become the Kanto Champion at Starlight Summit to open Johto!';
+  const r = await openPopup('<div class="pcard card wmap"><div class="ribbon">WORLD MAP</div><h2>Where to next?</h2><div class="wbox"><canvas data-draw="world" data-w="820" data-h="370" data-live="1"></canvas>' + btns + '</div>' +
+    '<div class="fact">' + hint + '</div>' + (allChamps() ? '<button class="btn orange ' + (S.v3.master ? '' : 'pulse') + '" data-close="master">Master League</button> ' : '') + '<button class="btn gray" data-close="no">Close</button></div>');
+  if (r === 'locked') { Sound.play('error'); toast('Locked', 'Beat the Champion of the region before it first!', svgGlyph('lock', 30, '#e07a00'), 3000); return; }
+  if (r === 'master') return masterLeague();
+  if (REGION_BY_ID[r] && r !== S.v3.region) await travelRegion(r);
+}
+// ----- 10f. Master League -----
+async function masterLeague() {
+  if (G.busy) return; const L = LOCATIONS[M.curIdx], T = TRAINERS.master;
+  const r = await openPopup('<div class="pcard card" style="width:640px"><div class="ribbon">MASTER LEAGUE</div><h2>' + T.name + '</h2>' +
+    '<canvas data-hero="1" data-w="120" data-h="140" data-live="1" data-shirt="' + T.shirt + '" data-hat="' + T.hat + '" data-hair="' + T.hair + '" data-skin="' + T.skin + '"></canvas>' +
+    '<div>' + T.team.map(tm => typeIcon(SPECIES[tm[0]].type, 26)).join(' ') + ' <b>' + T.team.length + ' pals • Level ' + T.team[0][1] + '-' + T.team[T.team.length - 1][1] + '</b></div><div class="fact" style="background:#fff3d6">' + T.trick + '</div>' +
+    '<div class="fact">Win: 3000 coins + 5 Growth Candy and the title WORLD CHAMPION!</div><button class="btn green big" data-close="go">Battle!</button> <button class="btn gray" data-close="no">Not yet</button></div>');
+  if (r !== 'go') return;
+  G.busy = true; $('locPanel').classList.add('away'); Sound.play('whoosh'); if (!teamPals().some(p => p.hp > 0)) healAll();
+  await fadeOut(); const res = await runBattle({ kind: 'trainer', foes: T.team.map(([sp, lvl]) => ({ sp, lvl })), heals: T.heals, trainerId: 'master', loc: Object.assign({}, L, { theme: 'summit' }), rematch: !!S.v3.master });
+  const first = res === 'win' && !S.v3.master; if (first) { S.v3.master = 1; S.items.candy += 5; }
+  await afterBattle(res, L);
+  if (first) { Sound.play('fanfare'); confetti(200); await openPopup('<div class="pcard card"><div class="ribbon">WORLD CHAMPION!</div><h2>' + S.name + ' is the best!</h2><canvas data-draw="badge" data-w="250" data-h="210" data-live="1" data-type="normal" data-earned="1"></canvas><div class="fact">You beat World Champion Red and every Champion in all 9 regions. Amazing!</div><button class="btn green big" data-close="1">Hooray!</button></div>', () => starShower(480, 220, 50));
+    const got = checkAchievements(); got.forEach(a => toast('Trophy won! +' + a.reward + ' coins', a.name, svgGlyph('trophy', 32, '#c47a00'))); saveGame(); refreshHud(); }
+}
+// ----- new trophies -----
+const champsWon = s => REGIONS.filter(R => R.id !== 'kanto' && s.badges[R.champId]).length;
+const legendsCaught = s => Object.keys(s.caught).filter(id => SPECIES[id] && SPECIES[id].legendary).length;
+ACHIEVEMENTS.push(
+  { id: 'reg_2',     name: 'Region Hopper',      desc: 'Visit a new region',                 goal: s => Object.keys((s.v3 || {}).visited || {}).length, need: 2, reward: 200 },
+  { id: 'reg_9',     name: 'World Traveller',    desc: 'Visit all 9 regions',                goal: s => Object.keys((s.v3 || {}).visited || {}).length, need: 9, reward: 1500 },
+  { id: 'badge_15',  name: 'Badge Legend',       desc: 'Win 15 badges',                      goal: s => numBadges(s), need: 15, reward: 500 },
+  { id: 'badge_53',  name: 'Badge Master',       desc: 'Win all 53 badges and crowns',       goal: s => numBadges(s), need: 53, reward: 2000 },
+  { id: 'rchamp_1',  name: 'Two-Region Champ',   desc: 'Beat a new region\'s Champion',      goal: champsWon, need: 1, reward: 500 },
+  { id: 'rchamp_8',  name: 'Champion of Champions', desc: 'Beat all 8 new Champions',        goal: champsWon, need: 8, reward: 3000 },
+  { id: 'master',    name: 'WORLD CHAMPION',     desc: 'Win the Master League',              goal: s => (s.v3 && s.v3.master) ? 1 : 0, need: 1, reward: 5000 },
+  { id: 'pals_50',   name: 'Pokedex Pro',        desc: 'Befriend 50 kinds of Pokemon',       goal: s => numCaught(s), need: 50, reward: 800 },
+  { id: 'legend_3',  name: 'Legend Hunter',      desc: 'Befriend 3 legendary Pokemon',       goal: legendsCaught, need: 3, reward: 1500 },
+  { id: 'tower_50',  name: 'Tower Titan',        desc: 'Clear Star Tower floor 50',          goal: s => s.v2.tower.best, need: 50, reward: 3000 }
+);
+$('btnWorld').onclick = () => openWorldMap();
 
 boot();
 
