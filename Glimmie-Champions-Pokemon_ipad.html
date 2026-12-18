@@ -77,7 +77,7 @@
      PART 7  BATTLE ......... turn-based battles, befriending, levelling up, evolving
      PART 8  MAP & MENUS .... adventure map, shop, pals, trophies, tutorial hints
      PART 9  V2 ADD-ONS ..... status effects, trainers, items, Move Coach, Star Tower (harder and deeper!)
-     PART 10 V3 WORLD ....... 100 real Pokemon, 9 regions, World map, Master League (PART 2b has the new Pokemon)
+     PART 10 V3 WORLD ....... 102 real Pokemon, 9 regions, World map, Master League (PART 2b has the new Pokemon)
 ============================================================================ -->
 <style>
 @font-face { font-family: "GCFredoka"; font-weight: 300 700; font-style: normal;
@@ -698,13 +698,13 @@ species('starwyrm', { name: 'Jirachi', type: 'normal', stage: 1, base: [110, 108
 
 
 /* ==========================================================================
-   PART 2b  -  V3 POKEMON & TYPES   (100 real Pokemon, 12 types, 9 regions!)
+   PART 2b  -  V3 POKEMON & TYPES   (102 real Pokemon, 12 types, 9 regions!)
    Every new Pokemon is ONE line of data + a little art recipe.
    sp3(id, name, type, stage, { evo, at, st:[hp, attack, defence, speed] (real-ish), real: real types,
         rg: home region, fact, art: {...} })
    art recipes use the same keys as PART 3, plus "v3": a list of extra parts drawn in PART 10
    (bolttail, longears, cheeks, ruff, puff, cannons, spikes, bigfins, cape, wisp, serpent,
-    drakewings, aura, gem, rings, chestspike, tongue, tusks, bowhead, ragcloth, hammer, dreepyhorns)
+    drakewings, aura, gem, rings, chestspike, tongue, tusks, bowhead, ragcloth, hammer, dreepyhorns, neckbuds, petalcollar, antennae)
    ========================================================================== */
 
 // ----- 6 new battle types (Steel/Ground/Rock count as Stone, Bug as Leaf, Flying as Normal) -----
@@ -826,9 +826,15 @@ sp3('mewtwo', 'Mewtwo', 'psychic', 1, { leg: true, st: [106, 154, 90, 130], real
   art: { c: '#e8dcf0', c2: '#a890c0', belly: '#c8a8e0', acc: '#b070e0', acc2: '#c080ff', ears: { t: 'pointy', s: 15 }, tail: { t: 'ribbon', s: 1.7 }, arms: 1, body: { w: 32, h: 38 }, v3: ['aura'], fierce: 0.5, eyes: { col: '#8a2ad0' } } });
 
 // ---------- JOHTO ----------
-sp3('chikorita', 'Chikorita', 'leaf', 1, { st: [45, 49, 65, 45], real: 'Grass', rg: 'johto',
+sp3('chikorita', 'Chikorita', 'leaf', 1, { evo: 'bayleef', at: 28, st: [45, 49, 65, 45], real: 'Grass', rg: 'johto',
   fact: 'Chikorita waves the big leaf on its head to spread a sweet, calming smell.',
   art: { c: '#b8f08a', c2: '#6ab84a', belly: '#e8ffd0', acc: '#3fc15a', horns: { t: 'sprout', s: 1.5 }, eyes: { col: '#7a1a1a' } } });
+sp3('bayleef', 'Bayleef', 'leaf', 2, { evo: 'meganium', at: 34, st: [60, 63, 80, 60], real: 'Grass', rg: 'johto', extra: [[20, 'dazzle']],
+  fact: 'The spicy, curled leaves around Bayleef\'s neck smell so good that one sniff makes anyone feel full of energy!',
+  art: { c: '#e6e88a', c2: '#a4b448', belly: '#f7f8c8', acc: '#3eb858', acc2: '#8ae86a', horns: { t: 'sprout', s: 1.75 }, tail: { t: 'stub', s: 1.1 }, v3: ['neckbuds'], eyes: { col: '#8a2218' } } });
+sp3('meganium', 'Meganium', 'leaf', 3, { st: [80, 85, 105, 80], real: 'Grass', rg: 'johto', extra: [[1, 'dazzle'], [28, 'moonblast']],
+  fact: 'Meganium\'s breath has a gentle magic that can bring wilted grass and tired flowers back to life!',
+  art: { c: '#8ae074', c2: '#429a3e', belly: '#d8f8b8', acc: '#ff6ba8', acc2: '#ffe04a', tail: { t: 'stub', s: 1.3 }, v3: ['petalcollar', 'antennae'], eyes: { col: '#c48a10' } } });
 sp3('cyndaquil', 'Cyndaquil', 'flame', 1, { evo: 'quilava', at: 28, st: [39, 60, 50, 65], real: 'Fire', rg: 'johto',
   fact: 'Cyndaquil is shy. When it gets surprised, flames burst out of its back!',
   art: { c: '#3a5a7a', c2: '#1e3450', belly: '#ffe8a0', acc: '#ff5a1c', acc2: '#ffcf33', deco: ['flamemane'], eyes: { t: 'sleepy', col: '#1a1a1a' }, body: { w: 31 } } });
@@ -3590,7 +3596,7 @@ ACHIEVEMENTS.push(
 
 
 /* ==========================================================================
-   PART 10  -  V3: REGIONS, 100 POKEMON & THE MASTER LEAGUE
+   PART 10  -  V3: REGIONS, 102 POKEMON & THE MASTER LEAGUE
      10a  new type symbols + art parts for the new Pokemon
      10b  the 8 new regions (places, wild Pokemon, Gym Leaders, Champions, trainers)
      10c  switching regions (the live map just swaps its places) + saving
@@ -3644,6 +3650,19 @@ function drawV3Back(ctx, A, b, F, top, t, ph, wag) {
       ctx.save(); ellipse(ctx, 0, -E * .85, E * .27, E * .95); ctx.clip(); ellipse(ctx, 0, -E * 1.75, E * .4, E * .38); ctx.fillStyle = A.acc2; ctx.fill(); ctx.restore(); ctx.restore(); } }
   if (P.includes('dreepyhorns')) for (const s of [-1, 1]) { ctx.beginPath(); ctx.moveTo(top.x + s * top.w * .2, top.y + 9); ctx.quadraticCurveTo(top.x + s * top.w * 1.5, top.y - 10, top.x + s * top.w * 2.3, top.y + 2 + wag * 2);
     ctx.quadraticCurveTo(top.x + s * top.w * 1.4, top.y + 8, top.x + s * top.w * .5, top.y + 18); ctx.closePath(); paintGloss(ctx, A.c2, top.x + s * top.w, top.y + 4, 14, 2.2, ol); }
+  if (P.includes('petalcollar')) {   // Meganium's back flower petals fanning around the neck
+    const ny = b.y - b.h * .72, sw = Math.sin(t * 2.2 + ph) * .05;
+    for (const ang of [-2.45, -1.95, -1.2, -0.7]) { ctx.save(); ctx.translate(bx + Math.cos(ang) * b.w * .68, ny + Math.sin(ang) * b.h * .28); ctx.rotate(ang + Math.PI * .5 + sw);
+      ellipse(ctx, 0, -9, 12, 16); paintGloss(ctx, A.acc, 0, -9, 14, 2, shade(A.acc, -.45)); ctx.restore(); }
+  }
+  if (P.includes('antennae')) {   // Meganium's graceful golden antennae
+    const sw = Math.sin(t * 2.6 + ph) * 3;
+    for (const s of [-1, 1]) { ctx.save(); ctx.lineCap = 'round'; ctx.beginPath(); ctx.moveTo(top.x + s * top.w * .22, top.y + 4);
+      ctx.quadraticCurveTo(top.x + s * top.w * .55, top.y - 24, top.x + s * top.w * .95 + sw * .5, top.y - 26 + wag * 1.5);
+      ctx.lineWidth = 5.5; ctx.strokeStyle = ol; ctx.stroke(); ctx.lineWidth = 3; ctx.strokeStyle = A.acc2; ctx.stroke();
+      ellipse(ctx, top.x + s * top.w * .95 + sw * .5, top.y - 26 + wag * 1.5, 5.2, 4.2, s * .3);
+      paintGloss(ctx, A.acc2, top.x + s * top.w * .95, top.y - 26, 5, 1.6, ol); ctx.restore(); }
+  }
 }
 // Parts drawn IN FRONT (cheeks, gems, tusks, scarf, hammer...)
 function drawV3Front(ctx, A, b, F, top, t, ph, wag) {
@@ -3663,6 +3682,18 @@ function drawV3Front(ctx, A, b, F, top, t, ph, wag) {
   if (P.includes('hammer')) { const s = A.hammerS || 1, sw = Math.sin(t * 2.4 + ph) * .08; ctx.save(); ctx.translate(bx + b.w * .9, b.y + b.h * .2); ctx.rotate(.35 + sw);
     ctx.lineWidth = 4 * s; ctx.lineCap = 'round'; ctx.strokeStyle = '#6a5040'; ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(0, -42 * s); ctx.stroke();
     roundRect(ctx, -17 * s, -60 * s, 34 * s, 22 * s, 6 * s); paintGloss(ctx, A.acc, 0, -49 * s, 22 * s, 2.2, '#3a3e4e'); ellipse(ctx, -17 * s, -49 * s, 5 * s, 11 * s); ctx.fillStyle = '#ff8ac8'; ctx.fill(); ctx.restore(); }
+  if (P.includes('neckbuds')) {   // Bayleef's collar of curled green leaf buds
+    const ny = F.cy + F.h * .92, sw = Math.sin(t * 2.5 + ph) * .04;
+    for (let i = -2; i <= 2; i++) { const x = F.cx + i * F.w * .36, y = ny - Math.abs(i) * 3.5; ctx.save(); ctx.translate(x, y); ctx.rotate(i * .24 + sw);
+      ellipse(ctx, 0, 0, 7.2, 10.5); paintGloss(ctx, A.acc, 0, 0, 9, 1.8, shade(A.acc, -.45));
+      ellipse(ctx, 0, -3.5, 3.2, 4.5); ctx.fillStyle = A.acc2; ctx.fill(); ctx.restore(); }
+  }
+  if (P.includes('petalcollar')) {   // Meganium's front pink petals + golden inner flower trim
+    const ny = F.cy + F.h * .96, sw = Math.sin(t * 2.2 + ph) * .04;
+    for (let i = -2; i <= 2; i++) { const x = F.cx + i * F.w * .45, y = ny - Math.abs(i) * 4.2; ctx.save(); ctx.translate(x, y); ctx.rotate(i * .38 + sw);
+      ellipse(ctx, 0, 8, 11.5, 15); paintGloss(ctx, A.acc, 0, 8, 13, 2, shade(A.acc, -.45));
+      ellipse(ctx, 0, 0, 5.5, 5.5); ctx.fillStyle = A.acc2; ctx.fill(); ctx.restore(); }
+  }
 }
 
 // ----- 10b. the regions -----
