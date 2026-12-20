@@ -77,7 +77,7 @@
      PART 7  BATTLE ......... turn-based battles, befriending, levelling up, evolving
      PART 8  MAP & MENUS .... adventure map, shop, pals, trophies, tutorial hints
      PART 9  V2 ADD-ONS ..... status effects, trainers, items, Move Coach, Star Tower (harder and deeper!)
-     PART 10 V3 WORLD ....... 104 real Pokemon, 9 regions, World map, Master League (PART 2b has the new Pokemon)
+     PART 10 V3 WORLD ....... 110 real Pokemon, 9 regions, World map, Master League (PART 2b has the new Pokemon)
 ============================================================================ -->
 <style>
 @font-face { font-family: "GCFredoka"; font-weight: 300 700; font-style: normal;
@@ -715,7 +715,7 @@ species('starwyrm', { name: 'Jirachi', type: 'normal', stage: 1, base: [110, 108
 
 
 /* ==========================================================================
-   PART 2b  -  V3 POKEMON & TYPES   (104 real Pokemon, 12 types, 9 regions!)
+   PART 2b  -  V3 POKEMON & TYPES   (110 real Pokemon, 12 types, 9 regions!)
    Every new Pokemon is ONE line of data + a little art recipe.
    sp3(id, name, type, stage, { evo, at, st:[hp, attack, defence, speed] (real-ish), real: real types,
         rg: home region, fact, art: {...} })
@@ -904,15 +904,33 @@ sp3('rayquaza', 'Rayquaza', 'dragon', 1, { leg: true, st: [105, 150, 90, 95], re
   art: { c: '#3ac06a', c2: '#1a7a3a', belly: '#ffe04a', acc: '#ffd23f', acc2: '#ff4a4a', ears: { t: 'fin', s: 18 }, feet: 'none', float: 16, body: { w: 28, h: 30 }, v3: ['serpent', 'rings', 'aura'], fierce: 0.5, eyes: { col: '#ffd23f' } } });
 
 // ---------- SINNOH ----------
-sp3('turtwig', 'Turtwig', 'leaf', 1, { st: [55, 68, 60, 31], real: 'Grass', rg: 'sinnoh',
+sp3('turtwig', 'Turtwig', 'leaf', 1, { evo: 'grotle', at: 28,  st: [55, 68, 60, 31], real: 'Grass', rg: 'sinnoh',
   fact: 'Turtwig\'s shell is made of soil. It gets harder when Turtwig drinks water.',
   art: { c: '#8ad06a', c2: '#4a9a3a', belly: '#ffe8a0', acc: '#a07040', deco: ['shell'], horns: { t: 'sprout', s: 1.2 }, eyes: { col: '#3a1a0a' } } });
-sp3('chimchar', 'Chimchar', 'flame', 1, { st: [44, 58, 44, 61], real: 'Fire', rg: 'sinnoh', extra: [[10, 'karate']],
+sp3('grotle', 'Grotle', 'leaf', 2, { evo: 'torterra', at: 34, st: [75, 89, 85, 36], real: 'Grass', rg: 'sinnoh', extra: [[20, 'bloom']],
+  fact: 'Grotle carries two little bushes on its shell. When it is thirsty, nearby springs bubble up with fresh water!',
+  art: { c: '#a8d060', c2: '#5a9a3a', belly: '#f0e0a0', acc: '#d8cf62', acc2: '#5cc04a', feet: 'paws', v3: ['grotleshell'], eyes: { col: '#3a1a0a' } } });
+sp3('torterra', 'Torterra', 'leaf', 3, { st: [95, 109, 105, 56], real: 'Grass / Ground', rg: 'sinnoh', extra: [[1, 'pebble'], [20, 'rockroll'], [30, 'boulder']],
+  fact: 'Torterra carries a whole little world on its back, with a leafy tree and rocky peaks. Some small Pokemon make their homes there!',
+  art: { c: '#6cc05a', c2: '#3a7a30', belly: '#b08050', acc: '#8a5a34', acc2: '#7acb4a', feet: 'paws', v3: ['torrashell', 'cheekspikes'], fierce: 0.3, eyes: { col: '#2a1a0a' }, body: { w: 40 } } });
+sp3('chimchar', 'Chimchar', 'flame', 1, { evo: 'monferno', at: 28,  st: [44, 58, 44, 61], real: 'Fire', rg: 'sinnoh', extra: [[10, 'karate']],
   fact: 'The flame on Chimchar\'s tail is made of gas from its tummy. Even rain can\'t put it out!',
   art: { c: '#ff9a3a', c2: '#c86a1a', belly: '#ffe8c0', acc: '#ff4d1c', acc2: '#ffd23f', tail: { t: 'flame', s: 1 }, ears: { t: 'round', s: 10 }, arms: 1, mark: 'blush' } });
-sp3('piplup', 'Piplup', 'wave', 1, { st: [53, 61, 56, 40], real: 'Water', rg: 'sinnoh',
+sp3('monferno', 'Monferno', 'flame', 2, { evo: 'infernape', at: 34, st: [64, 78, 52, 81], real: 'Fire / Fighting', rg: 'sinnoh', extra: [[1, 'karate'], [20, 'brick']],
+  fact: 'Monferno uses the ceiling and walls to swing around. Its tail flame burns brighter when it is excited!',
+  art: { c: '#ff9a3a', c2: '#c86a1a', belly: '#f2e2b8', acc: '#ff4d1c', acc2: '#4aa8ff', tail: { t: 'flame', s: 1.1 }, ears: { t: 'round', s: 11 }, arms: 1, v3: ['bluetail', 'monkmask'], eyes: { col: '#2a4ad0' } } });
+sp3('infernape', 'Infernape', 'flame', 3, { st: [76, 104, 71, 108], real: 'Fire / Fighting', rg: 'sinnoh', extra: [[1, 'brick'], [26, 'closecombat'], [32, 'sunblast']],
+  fact: 'Infernape is a speedy fighter that uses amazing acrobatics. The crown of fire on its head never goes out!',
+  art: { c: '#f6f3ee', c2: '#b8a898', belly: '#e8b878', acc: '#ff5a1c', acc2: '#ffd23f', tail: { t: 'flame', s: 1.2 }, ears: { t: 'round', s: 10 }, arms: 1, deco: ['flamecrest'], v3: ['goldtrim', 'crownflame'], fierce: 0.3, eyes: { col: '#c0301a' } } });
+sp3('piplup', 'Piplup', 'wave', 1, { evo: 'prinplup', at: 28,  st: [53, 61, 56, 40], real: 'Water', rg: 'sinnoh',
   fact: 'Piplup is very proud and does not like to accept food from people. It is a great swimmer!',
   art: { c: '#5ab0ff', c2: '#2a6ac8', belly: '#ffffff', acc: '#ffd23f', headc: '#3a7ad8', nose: 'beak', wings: { t: 'fold', s: 0.8 }, feet: 'claws', deco: ['dropcrest'] } });
+sp3('prinplup', 'Prinplup', 'wave', 2, { evo: 'empoleon', at: 34, st: [64, 66, 68, 50], real: 'Water', rg: 'sinnoh', extra: [[20, 'boulder']],
+  fact: 'Prinplup is very proud and lives alone. It can smash thick ice with its strong flipper wings!',
+  art: { c: '#3a78d8', c2: '#1e4aa0', belly: '#ffffff', acc: '#ffd23f', headc: '#2a5cc0', nose: 'beak', wings: { t: 'fold', s: 1 }, feet: 'claws', v3: ['vcrest', 'bellyspots'], eyes: { col: '#1a2a6a' } } });
+sp3('empoleon', 'Empoleon', 'wave', 3, { st: [84, 86, 95, 60], real: 'Water / Steel', rg: 'sinnoh', extra: [[1, 'pebble'], [20, 'rockroll'], [30, 'boulder']],
+  fact: 'Empoleon is as proud as an emperor. The edges of its wings are sharp enough to slice through drifting ice!',
+  art: { c: '#24408a', c2: '#12245a', belly: '#ffffff', acc: '#ffd23f', acc2: '#9ad8ff', headc: '#1e3478', nose: 'beak', wings: { t: 'fold', s: 1.25 }, feet: 'claws', v3: ['tuxedo', 'wingblades', 'trident'], fierce: 0.3, eyes: { col: '#d02a2a' } } });
 sp3('riolu', 'Riolu', 'fight', 1, { evo: 'lucario', at: 40, st: [40, 70, 40, 60], real: 'Fighting', rg: 'sinnoh',
   fact: 'Riolu can see the aura of living things and uses it to talk with friends far away.',
   art: { c: '#4a9ae0', c2: '#2a5aa8', belly: '#202838', acc: '#202838', ears: { t: 'pointy', s: 16 }, tail: { t: 'stub', s: 1 }, arms: 1, eyes: { col: '#d02a2a' } } });
@@ -3697,6 +3715,27 @@ function drawV3Back(ctx, A, b, F, top, t, ph, wag) {
       ellipse(ctx, top.x + s * top.w * .95 + sw * .5, top.y - 26 + wag * 1.5, 5.2, 4.2, s * .3);
       paintGloss(ctx, A.acc2, top.x + s * top.w * .95, top.y - 26, 5, 1.6, ol); ctx.restore(); }
   }
+  if (P.includes('torrashell')) {   // Torterra's massive continental shell: leafy tree + rocky peaks rising behind, wide shell rim
+    const sw = Math.sin(t * 1.8 + ph), hTop = top.y;
+    const tx = bx - b.w * .08;
+    ctx.beginPath(); ctx.moveTo(tx - 7, hTop + 30); ctx.quadraticCurveTo(tx - 5, hTop - 6, tx - 9, hTop - 26); ctx.lineTo(tx + 6, hTop - 26); ctx.quadraticCurveTo(tx + 3, hTop - 6, tx + 8, hTop + 30); ctx.closePath(); paintGloss(ctx, '#8a5a34', tx, hTop, 26, 2.2, '#4a2a14');
+    for (const [dx, dy, r] of [[-26, -34, 19], [24, -36, 19], [-12, -52, 21], [13, -54, 20], [0, -40, 22]]) { ellipse(ctx, tx + dx + sw * 1.2, hTop + dy, r, r * .85); paintGloss(ctx, dx < 0 ? '#4fae3e' : '#5cc04a', tx + dx, hTop + dy, r, 2, '#245a1c'); }
+    for (const [dx, dy] of [[-16, -40], [9, -48], [0, -32]]) { ellipse(ctx, tx + dx + sw * 1.2, hTop + dy, 5.5, 3.6, -.5); ctx.fillStyle = 'rgba(200,255,160,.55)'; ctx.fill(); }
+    for (const [px, h, w] of [[-1.05, 44, 17], [1.08, 48, 18]]) { const x = bx + px * b.w, y = b.y - b.h * .55;
+      ctx.beginPath(); ctx.moveTo(x - w, y + 10); ctx.lineTo(x - w * .35, y - h * .62); ctx.lineTo(x + w * .05, y - h); ctx.lineTo(x + w * .4, y - h * .5); ctx.lineTo(x + w, y + 10); ctx.closePath(); paintGloss(ctx, '#9a8a78', x, y - h * .3, h, 2.2, '#4a3e32');
+      ctx.beginPath(); ctx.moveTo(x - w * .35, y - h * .62); ctx.lineTo(x + w * .05, y - h); ctx.lineTo(x + w * .28, y - h * .62); ctx.lineTo(x - w * .05, y - h * .7); ctx.closePath(); ctx.fillStyle = '#e8e0d4'; ctx.fill(); }
+    ellipse(ctx, bx - 2, b.y - b.h * .18, b.w * 1.36, b.h * 1.04); paintGloss(ctx, '#4f9a3a', bx, b.y - b.h * .5, b.w * 1.3, 2.8, '#234a1a');
+    ctx.save(); ellipse(ctx, bx - 2, b.y - b.h * .18, b.w * 1.36, b.h * 1.04); ctx.clip();
+    ctx.fillStyle = '#8a5a34'; ctx.fillRect(bx - b.w * 1.5, b.y + b.h * .5, b.w * 3, b.h * .8);
+    ctx.strokeStyle = 'rgba(30,70,20,.5)'; ctx.lineWidth = 2.2; for (const k of [-1.05, .0, 1.05]) { ctx.beginPath(); ctx.moveTo(bx + k * b.w, b.y - b.h * 1.3); ctx.quadraticCurveTo(bx + k * b.w * 1.25, b.y - b.h * .2, bx + k * b.w * 1.2, b.y + b.h * .9); ctx.stroke(); }
+    ctx.restore();
+  }
+  if (P.includes('wingblades')) {   // Empoleon's sharp steel-blue wing blades
+    for (const sd of [-1, 1]) { const fl = wag * sd * 2; ctx.beginPath(); ctx.moveTo(bx + sd * b.w * .55, b.y - b.h * .55);
+      ctx.quadraticCurveTo(bx + sd * b.w * 1.35, b.y - b.h * .35, bx + sd * b.w * 1.85, b.y + b.h * .55 + fl);
+      ctx.lineTo(bx + sd * b.w * 1.55, b.y + b.h * .38 + fl); ctx.quadraticCurveTo(bx + sd * b.w * 1.1, b.y + b.h * .3, bx + sd * b.w * .6, b.y + b.h * .35); ctx.closePath(); paintGloss(ctx, '#6aa8e8', bx + sd * b.w * 1.2, b.y, b.w * .8, 2.4, '#12245a');
+      ctx.beginPath(); ctx.moveTo(bx + sd * b.w * .8, b.y - b.h * .3); ctx.lineTo(bx + sd * b.w * 1.7, b.y + b.h * .45 + fl); ctx.lineWidth = 2; ctx.strokeStyle = 'rgba(230,245,255,.8)'; ctx.stroke(); }
+  }
 }
 // Parts drawn IN FRONT (cheeks, gems, tusks, scarf, hammer...)
 function drawV3Front(ctx, A, b, F, top, t, ph, wag) {
@@ -3757,6 +3796,61 @@ function drawV3Front(ctx, A, b, F, top, t, ph, wag) {
       ellipse(ctx, 0, 8, 11.5, 15); paintGloss(ctx, A.acc, 0, 8, 13, 2, shade(A.acc, -.45));
       ellipse(ctx, 0, 0, 5.5, 5.5); ctx.fillStyle = A.acc2; ctx.fill(); ctx.restore(); }
   }
+  if (P.includes('grotleshell')) {   // Grotle's rounded yellow-green shell with twin leafy bush mounds and stout legs
+    const sw = Math.sin(t * 2 + ph);
+    ellipse(ctx, bx - 2, b.y - b.h * .2, b.w * 1.08, b.h * .96); paintGloss(ctx, A.acc, bx, b.y - b.h * .45, b.w * 1.1, 2.6, shade(A.acc, -.45));
+    ctx.save(); ellipse(ctx, bx - 2, b.y - b.h * .2, b.w * 1.08, b.h * .96); ctx.clip();
+    ctx.strokeStyle = alphac(shade(A.acc, -.4), .7); ctx.lineWidth = 2; ctx.lineCap = 'round';
+    for (const k of [-.55, 0, .55]) { ctx.beginPath(); ctx.moveTo(bx + k * b.w * .9, b.y - b.h * 1.2); ctx.quadraticCurveTo(bx + k * b.w * 1.3, b.y - b.h * .2, bx + k * b.w * 1.15, b.y + b.h * .8); ctx.stroke(); }
+    ctx.beginPath(); ctx.moveTo(bx - b.w * 1.1, b.y - b.h * .22); ctx.quadraticCurveTo(bx, b.y - b.h * .08, bx + b.w * 1.1, b.y - b.h * .22); ctx.stroke(); ctx.restore();
+    for (const sd of [-1, 1]) { const cx = bx + sd * b.w * .62, cy = b.y - b.h * .95;
+      for (const [dx, dy, r] of [[-8, 2, 9], [8, 2, 9], [0, -6, 11], [0, 4, 10]]) { ellipse(ctx, cx + dx + sw * sd * .6, cy + dy, r, r * .85); paintGloss(ctx, dy < 0 ? '#6fd055' : A.acc2, cx + dx, cy + dy, r, 1.8, '#2a6a1c'); }
+      ellipse(ctx, cx - 3, cy - 8, 3.5, 2.2, -.5); ctx.fillStyle = 'rgba(220,255,180,.6)'; ctx.fill(); }
+    for (const sd of [-1, 1]) { roundRect(ctx, bx + sd * b.w * .78 - 8, -12, 16, 13, 5); paintGloss(ctx, A.c, bx + sd * b.w * .78, -6, 9, 2.2, ol); }   // stout legs
+  }
+  if (P.includes('cheekspikes')) for (const sd of [-1, 1]) {   // Torterra's white cheek spikes
+    const x = F.cx + sd * F.w * .72, y = F.cy + F.h * .3;
+    ctx.beginPath(); ctx.moveTo(x - sd * 4, y - 8); ctx.lineTo(x + sd * 17, y + 1); ctx.lineTo(x - sd * 3, y + 8); ctx.closePath(); paintGloss(ctx, '#f6f6f0', x + sd * 5, y, 9, 1.8, '#8a8a80'); }
+  if (P.includes('monkmask')) {   // Monferno's blue-and-red face mask markings
+    for (const sd of [-1, 1]) { ellipse(ctx, F.cx + sd * F.w * .36, F.cy - F.h * .02, F.w * .27, F.h * .3); ctx.fillStyle = 'rgba(70,130,230,.55)'; ctx.fill();
+      ctx.beginPath(); ctx.moveTo(F.cx + sd * F.w * .12, F.cy - F.h * .62); ctx.quadraticCurveTo(F.cx + sd * F.w * .34, F.cy - F.h * .9, F.cx + sd * F.w * .58, F.cy - F.h * .55); ctx.lineWidth = 3.2; ctx.lineCap = 'round'; ctx.strokeStyle = '#e0342a'; ctx.stroke(); } }
+  if (P.includes('crownflame')) {   // Infernape's blazing crown flame (extra tall, glowing)
+    const sw = Math.sin(t * 5 + ph) * 3; glow(ctx, top.x, top.y - 18, 34, '#ffb02a', .35 + .1 * Math.sin(t * 4 + ph));
+    ctx.save(); ctx.translate(top.x, top.y + 3);
+    for (const [k, col] of [[1, '#ff4d1c'], [.66, '#ffb02a'], [.34, '#fff3b0']]) { flameShape(ctx, 0, 0, 9 * k, 34 * k, sw * k); ctx.fillStyle = col; ctx.fill(); if (k === 1) { ctx.lineWidth = 2; ctx.strokeStyle = '#b02a0a'; ctx.stroke(); } }
+    ctx.restore(); }
+  if (P.includes('goldtrim')) {   // Infernape's golden shoulder and chest trim
+    ctx.save(); ctx.lineCap = 'round'; ctx.lineWidth = 5; ctx.strokeStyle = A.acc2;
+    ctx.beginPath(); ctx.moveTo(bx - b.w * .72, b.y - b.h * .62); ctx.quadraticCurveTo(bx, b.y - b.h * .2, bx + b.w * .72, b.y - b.h * .62); ctx.stroke();
+    ctx.lineWidth = 1.6; ctx.strokeStyle = '#b08a10'; ctx.stroke(); ctx.restore();
+    for (const sd of [-1, 1]) { ellipse(ctx, bx + sd * b.w * .78, b.y - b.h * .6, 8, 6, sd * .4); paintGloss(ctx, A.acc2, bx + sd * b.w * .78, b.y - b.h * .6, 8, 1.8, '#9a7410'); }
+    ctx.beginPath(); ctx.moveTo(bx, b.y - b.h * .42); ctx.lineTo(bx + 6, b.y - b.h * .22); ctx.lineTo(bx, b.y - b.h * .02); ctx.lineTo(bx - 6, b.y - b.h * .22); ctx.closePath(); paintGloss(ctx, '#ff5a3a', bx, b.y - b.h * .22, 6, 1.4, '#9a1a10'); }
+  if (P.includes('vcrest')) {   // Prinplup's proud yellow V-crest on its brow
+    const y = top.y + 6; ctx.beginPath(); ctx.moveTo(top.x - 17, y - 20); ctx.lineTo(top.x - 5, y - 2); ctx.lineTo(top.x, y - 9); ctx.lineTo(top.x + 5, y - 2); ctx.lineTo(top.x + 17, y - 20);
+    ctx.lineTo(top.x + 8, y + 3); ctx.lineTo(top.x, y - 1); ctx.lineTo(top.x - 8, y + 3); ctx.closePath(); paintGloss(ctx, A.acc, top.x, y - 8, 16, 2, '#a07810'); }
+  if (P.includes('bellyspots')) {   // Prinplup's cream belly spots
+    ctx.save(); blobPath(ctx, bx, b.y, b.w, b.h, b.top); ctx.clip(); ctx.fillStyle = '#ffe9a8';
+    for (const [dx, dy, r] of [[-.22, .3, 4], [.2, .26, 3.6], [0, .52, 4.4], [-.26, .68, 3.4], [.24, .66, 3.4]]) { ellipse(ctx, bx + dx * b.w, b.y + dy * b.h, r, r * .85); ctx.fill(); }
+    ctx.restore(); }
+  if (P.includes('tuxedo')) {   // Empoleon's tuxedo front: white shirt with navy lapels
+    ctx.save(); blobPath(ctx, bx, b.y, b.w, b.h, b.top); ctx.clip(); ctx.fillStyle = '#ffffff';
+    ctx.beginPath(); ctx.moveTo(bx - b.w * .42, b.y - b.h * .75); ctx.lineTo(bx, b.y - b.h * .1); ctx.lineTo(bx + b.w * .42, b.y - b.h * .75); ctx.lineTo(bx + b.w * .5, b.y + b.h); ctx.lineTo(bx - b.w * .5, b.y + b.h); ctx.closePath(); ctx.fill();
+    ctx.fillStyle = A.acc; ctx.beginPath(); ctx.moveTo(bx - 5, b.y - b.h * .62); ctx.lineTo(bx + 5, b.y - b.h * .62); ctx.lineTo(bx + 3.5, b.y - b.h * .42); ctx.lineTo(bx - 3.5, b.y - b.h * .42); ctx.closePath(); ctx.fill();
+    ctx.restore(); }
+  if (P.includes('trident')) {   // Empoleon's golden trident crest on its beak/brow
+    const y = top.y + 5; ctx.beginPath();
+    ctx.moveTo(top.x - 19, y - 4); ctx.lineTo(top.x - 15, y - 22); ctx.lineTo(top.x - 9, y - 8); ctx.lineTo(top.x - 4, y - 30); ctx.lineTo(top.x, y - 12);
+    ctx.lineTo(top.x + 4, y - 30); ctx.lineTo(top.x + 9, y - 8); ctx.lineTo(top.x + 15, y - 22); ctx.lineTo(top.x + 19, y - 4);
+    ctx.quadraticCurveTo(top.x, y + 5, top.x - 19, y - 4); ctx.closePath(); paintGloss(ctx, A.acc, top.x, y - 12, 20, 2, '#9a7410');
+    for (const sd of [-1, 1]) { ellipse(ctx, F.cx + sd * F.w * .62, F.cy - F.h * .1, 3.5, 9, sd * .2); paintGloss(ctx, A.acc, F.cx + sd * F.w * .62, F.cy - F.h * .1, 6, 1.4, '#9a7410'); } }
+
+  if (P.includes('bluetail')) {   // Monferno's tail flame with a hot blue tip
+    const s = (A.tail && A.tail.s) || 1, h = 38 * s, sw = wag * 6;
+    ctx.save(); ctx.translate(bx + b.w * .78, b.y + b.h * .45); ctx.rotate(wag * .12); ctx.translate(6, 0); ctx.rotate(.55);
+    glow(ctx, sw, -h * .95, 14, '#6ac0ff', .45);
+    flameShape(ctx, sw * .92, -h * .66, 4.6 * s, h * .36, sw * .35); ctx.fillStyle = '#3f9dff'; ctx.fill();
+    flameShape(ctx, sw * .95, -h * .72, 2.3 * s, h * .2, sw * .3); ctx.fillStyle = '#d8f0ff'; ctx.fill();
+    ctx.restore(); }
 }
 
 // ----- 10b. the regions -----
